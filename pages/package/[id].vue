@@ -6,6 +6,7 @@ import "@pennsieve-viz/core/style.css";
 import { filePathOf, publicDownloadsBase, publicFileUrl } from "~/utils/publicDownloads";
 import {
   TIMESERIES_ZARR,
+  filterNeuroglancerAssets,
   pickZarrTimeseriesAsset,
   signedAssetUrl,
 } from "~/utils/viewerAssets";
@@ -48,7 +49,6 @@ const { fetchFileContent } = useFileContent();
 const { fetchViewerAssets, fetchSignedAssetUrl } = useViewerAssets();
 
 // Orthogonal (Zarr) viewer state
-const NEUROGLANCER_ASSET_TYPES = ["ome-zarr", "neuroglancer-precomputed"];
 const orthogonalAssets = ref([]);
 const selectedAssetIndex = ref(0);
 const orthogonalEmbedUrl = runtimeConfig.public.orthogonal_viewer_url;
@@ -158,7 +158,7 @@ async function processFileData(fileData, datasetId, version) {
   const sourcePackageId = fileData.sourcePackageId || route.params.id;
   isLoadingAssets.value = true;
   fetchViewerAssets(sourcePackageId).then((assets) => {
-    const ngAssets = assets.filter((a) => NEUROGLANCER_ASSET_TYPES.includes(a.asset_type));
+    const ngAssets = filterNeuroglancerAssets(assets);
 
     if (ngAssets.length > 0) {
       orthogonalAssets.value = ngAssets;
