@@ -116,10 +116,10 @@ export default defineNuxtConfig({
       dedupe: ["vue"],
     },
     optimizeDeps: {
-      exclude: ["@pennsieve-viz/tsviewer", "@duckdb/duckdb-wasm"],
-    },
-    ssr: {
-      noExternal: ["@pennsieve-viz/tsviewer"],
+      exclude: ["@duckdb/duckdb-wasm"],
+      // @pennsieve-viz/core is listed so it isn't discovered lazily, which re-optimizes
+      // deps mid-session and loads a second pinia instance (no active pinia).
+      include: ["@pennsieve-viz/core"],
     },
   },
 
