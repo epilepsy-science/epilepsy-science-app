@@ -2435,22 +2435,13 @@
     marked "^15.0.7"
     ramda "^0.31.3"
 
-"@pennsieve-viz/tsviewer@2.4.1":
-  version "2.4.1"
-  resolved "https://registry.yarnpkg.com/@pennsieve-viz/tsviewer/-/tsviewer-2.4.1.tgz#98683fd108d149f30af447bdedf0f19208f9150e"
-  integrity sha512-TIFEhdeoKlU0AhPA4YZEbPZcfQlT90lpHkJEbHYA+ty1KTi/I4DHOuOh15rkXZ3obunP/1kQb8O4PjbnHPWxMw==
+"@pennsieve-viz/tsviewer@2.4.2":
+  version "2.4.2"
+  resolved "https://registry.yarnpkg.com/@pennsieve-viz/tsviewer/-/tsviewer-2.4.2.tgz#83bd7640c0384081793287f9096360127c34ba9a"
+  integrity sha512-c6/qF+iz+hXxHHNXR6hCODGibMuOSqDJtnK2OwyyLuiHALLa4RWBNf2+PLD7ivTwDCK6CFqUNUwu6GyPEjl0Vg==
   dependencies:
     "@pennsieve/timeseries-zarr-reader" "1.0.0-beta.0"
     protobufjs "^7.6.3"
-
-"@pennsieve/timeseries-zarr-reader@1.0.0-beta.0":
-  version "1.0.0-beta.0"
-  resolved "https://registry.yarnpkg.com/@pennsieve/timeseries-zarr-reader/-/timeseries-zarr-reader-1.0.0-beta.0.tgz#a0ab4f69c48584763bc5a8be4868992ed8b7a134"
-  integrity sha512-Frcd/1t+3IjoaBofy1208lkcENp3v5Y3TOv9pQJzXp24YEAPLlUwdMaifb1fXyLeSIOdeVeIXIKPTU64n2YHFg==
-  dependencies:
-    fili "^2.0.3"
-    p-limit "^7.3.1"
-    zarrita "^0.7.3"
 
 "@pennsieve/notebooks@^0.3.0":
   version "0.3.0"
@@ -2474,6 +2465,15 @@
     vega-embed "7.3.0"
     vega-interpreter "2.3.2"
     vega-lite "6.5.0"
+
+"@pennsieve/timeseries-zarr-reader@1.0.0-beta.0":
+  version "1.0.0-beta.0"
+  resolved "https://registry.yarnpkg.com/@pennsieve/timeseries-zarr-reader/-/timeseries-zarr-reader-1.0.0-beta.0.tgz#a0ab4f69c48584763bc5a8be4868992ed8b7a134"
+  integrity sha512-Frcd/1t+3IjoaBofy1208lkcENp3v5Y3TOv9pQJzXp24YEAPLlUwdMaifb1fXyLeSIOdeVeIXIKPTU64n2YHFg==
+  dependencies:
+    fili "^2.0.3"
+    p-limit "^7.3.1"
+    zarrita "^0.7.3"
 
 "@pinia/nuxt@^0.11.0":
   version "0.11.3"
@@ -7814,6 +7814,13 @@ p-limit@^3.0.2:
   dependencies:
     yocto-queue "^0.1.0"
 
+p-limit@^7.3.1:
+  version "7.3.3"
+  resolved "https://registry.yarnpkg.com/p-limit/-/p-limit-7.3.3.tgz#43464e7094180d03bb0f53f576d9f2cd457b2921"
+  integrity sha512-SKgVvDU5TNIxQ4r30U75BNLC6a+6GOEjngrk/ysM5+Zu3oJuk1SC5ApzIzY/7PjCEjoVPMWJ0zho/4QUiEB7TQ==
+  dependencies:
+    yocto-queue "^1.2.1"
+
 p-locate@^5.0.0:
   version "5.0.0"
   resolved "https://registry.yarnpkg.com/p-locate/-/p-locate-5.0.0.tgz#83c8315c6785005e3bd021839411c9e110e6d834"
@@ -8359,6 +8366,11 @@ radix3@^1.1.2:
   version "1.1.2"
   resolved "https://registry.yarnpkg.com/radix3/-/radix3-1.1.2.tgz#fd27d2af3896c6bf4bcdfab6427c69c2afc69ec0"
   integrity sha512-b484I/7b8rDEdSDKckSSBA8knMpcdsXudlE/LNL639wFoHKwLbEkQFZHWEYwDC0wa0FKUcCY+GAF73Z7wxNVFA==
+
+ramda@^0.28.0:
+  version "0.28.0"
+  resolved "https://registry.yarnpkg.com/ramda/-/ramda-0.28.0.tgz#acd785690100337e8b063cab3470019be427cc97"
+  integrity sha512-9QnLuG/kPVgWvMQ4aODhsBUFKOUmnbUnsSXACv+NCQZcHbeb+v8Lodp8OVxtRULN1/xOyYLLaL6npE6dMq5QTA==
 
 ramda@^0.29.0:
   version "0.29.1"
@@ -9242,11 +9254,6 @@ timers-browserify@^2.0.4:
   integrity sha512-9phl76Cqm6FhSX9Xe1ZUAMLtm1BLkKj2Qd5ApyWkXzsMRaA7dgr81kf4wJmQf/hAvg8EEyJxDo3du/0KlhPiKQ==
   dependencies:
     setimmediate "^1.0.4"
-
-tiny-emitter@2.1.0:
-  version "2.1.0"
-  resolved "https://registry.yarnpkg.com/tiny-emitter/-/tiny-emitter-2.1.0.tgz#1d1a56edfc51c43e863cbb5382a72330e3555423"
-  integrity sha512-NB6Dk1A9xgQPMoGqC5CVXn123gWyte215ONT5Pp5a0yt4nlEoO1ZWeCwpncaekPHXO60i47ihFnZPiRPjRMq4Q==
 
 tiny-invariant@^1.3.3:
   version "1.3.3"
@@ -10460,6 +10467,11 @@ yocto-queue@^0.1.0:
   version "0.1.0"
   resolved "https://registry.yarnpkg.com/yocto-queue/-/yocto-queue-0.1.0.tgz#0294eb3dee05028d31ee1a5fa2c556a6aaf10a1b"
   integrity sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==
+
+yocto-queue@^1.2.1:
+  version "1.2.2"
+  resolved "https://registry.yarnpkg.com/yocto-queue/-/yocto-queue-1.2.2.tgz#3e09c95d3f1aa89a58c114c99223edf639152c00"
+  integrity sha512-4LCcse/U2MHZ63HAJVE+v71o7yOdIe4cZ70Wpf8D/IyjDKYQLV5GD46B+hSTjJsvV5PztjvHoU580EftxjDZFQ==
 
 youch-core@^0.3.3:
   version "0.3.3"
