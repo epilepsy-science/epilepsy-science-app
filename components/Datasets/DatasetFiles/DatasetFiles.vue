@@ -9,6 +9,8 @@ import DatasetFilesHeader from "~/components/Datasets/DatasetFilesHeader/Dataset
 import AgentDownloadCommand from "~/components/Dataset/AgentDownloadCommand/AgentDownloadCommand.vue";
 import PublicArchiveStatus from "~/components/Dataset/PublicArchiveStatus/PublicArchiveStatus.vue";
 import {usePublicArchive} from "~/composables/usePublicArchive";
+import {useViewerAssets} from "~/composables/useViewerAssets";
+import {pickZarrTimeseriesAsset} from "~/utils/viewerAssets";
 import {
   isActive,
   publicDownloadsBase,
@@ -80,6 +82,7 @@ function getDatasetFiles(selectedDirectoryPath = '', loadMoreFiles = false) {
     } else {
       totalFileCount.value = response.totalCount
       datasetFiles.value = files
+      findViewableMefFile(files)
     }
   })
   .catch((error) => {
@@ -99,6 +102,34 @@ const loadedFileCount = computed(() => {
 function loadMore() {
   offset.value = offset.value + limit.value
   getDatasetFiles(directoryPath.value, true)
+}
+
+// ---- MEF Viewer ----
+// A MEF recording is a folder with one .mef file per channel, all in one
+// package, so the first MEF file's viewer assets stand for the whole folder.
+const { fetchViewerAssets } = useViewerAssets()
+const viewerMefFile = ref(null)
+let mefLookupId = 0
+
+async function findViewableMefFile(files) {
+  viewerMefFile.value = null
+  const lookupId = ++mefLookupId
+  if (props.datasetType !== 'research') return
+
+  const firstMefFile = files.find((file) => (file.fileType || '').toUpperCase() === 'MEF')
+  if (!firstMefFile?.sourcePackageId) return
+
+  const assets = await fetchViewerAssets(firstMefFile.sourcePackageId)
+  // Ignore the answer if another folder was opened meanwhile.
+  if (lookupId !== mefLookupId) return
+  if (pickZarrTimeseriesAsset(assets)) {
+    viewerMefFile.value = firstMefFile
+  }
+}
+
+function openMefViewer() {
+  setPackage(viewerMefFile.value)
+  navigateTo(getRouteParams(viewerMefFile.value))
 }
 
 // ---- Table Functions ----
@@ -280,20 +311,6 @@ function getRouteParams(data) {
     query: { datasetId: props.datasetId, version: props.version, path: data.path }
   }
 }
-
-// TODO: replace with packageType check once the API returns it on directory rows
-function isTimeseriesDirectory(row) {
-  const type = (row.type || '').toLowerCase()
-  if (type !== 'directory' && type !== 'folder') return false
-  const path = (row.path || row.name || '').toLowerCase()
-  return path.includes('ieeg-mef')
-}
-
-function handleTimeseriesDirectoryClick(row) {
-  const packageData = { ...row, fileType: 'MEF' }
-  setPackage(packageData)
-  navigateTo(getRouteParams(packageData))
-}
 </script>
 
 <template>
@@ -304,8 +321,10 @@ function handleTimeseriesDirectoryClick(row) {
       :loaded-file-count="loadedFileCount"
       :directory-path="directoryPath"
       :limit="limit"
+      :show-open-viewer="!!viewerMefFile"
       @navigate-breadcrumb="handleNavigateBreadcrumb"
       @load-more-files="loadMore"
+      @open-viewer="openMefViewer"
     />
     <public-archive-status
       class="archive-status mb-16"
@@ -355,8 +374,6 @@ function handleTimeseriesDirectoryClick(row) {
             <img
               :src="useFileIcon(scope.row.icon, scope.row.type)"
               alt="Icon"
-              :class="{ 'clickable-icon': isTimeseriesDirectory(scope.row) }"
-              @click="isTimeseriesDirectory(scope.row) && handleTimeseriesDirectoryClick(scope.row)"
             />
             <div v-if="formatType(scope.row) === 'Folder'" class="name">
               <ClientOnly>
@@ -570,16 +587,6 @@ function handleTimeseriesDirectoryClick(row) {
         height: 20px;
         width: 20px;
         margin: 2px 5px 0 0;
-
-        &.clickable-icon {
-          cursor: pointer;
-          border-radius: 3px;
-          transition: background-color 0.15s;
-
-          &:hover {
-            background-color: rgba(0, 0, 0, 0.08);
-          }
-        }
       }
 
       .name {

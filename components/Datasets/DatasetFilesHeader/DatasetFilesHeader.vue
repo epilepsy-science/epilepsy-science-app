@@ -62,6 +62,13 @@
       >
         Load More
       </bf-button>
+      <bf-button
+        v-if="showOpenViewer"
+        class="open-viewer-button"
+        @click="openViewer"
+      >
+        Open Viewer
+      </bf-button>
     </div>
   </div>
 </template>
@@ -74,6 +81,8 @@ const ROOT_PATH_NAME = 'Root Directory'
 const MAX_VISIBLE_SEGMENTS = 4
 // Folders kept visible at the end of a collapsed path (parent + current)
 const TRAILING_VISIBLE_SEGMENTS = 2
+// Load More is switched off for now; folders show the first page only
+const IS_LOAD_MORE_ENABLED = false
 
 export default {
   name: 'DatasetFilesHeader',
@@ -98,6 +107,10 @@ export default {
     loadedFileCount: {
       type: Number,
       default: 0
+    },
+    showOpenViewer: {
+      type: Boolean,
+      default: false
     }
   },
 
@@ -114,7 +127,7 @@ export default {
       return `1 - ${this.loadedFileCount} of ${this.totalFileCount} files`
     },
     showLoadMore() {
-      return this.totalFileCount > this.limit && this.loadedFileCount !== this.totalFileCount
+      return IS_LOAD_MORE_ENABLED && this.totalFileCount > this.limit && this.loadedFileCount !== this.totalFileCount
     },
     segmentedPath() {
       let path = []
@@ -196,6 +209,13 @@ export default {
      */
     loadMoreFiles() {
       this.$emit('load-more-files')
+    },
+
+    /**
+     * Opens the timeseries viewer for the folder's MEF recording
+     */
+    openViewer() {
+      this.$emit('open-viewer')
     }
   }
 }
@@ -290,7 +310,8 @@ a.segment-name {
   color: $mediumGrey;
 }
 
-.load-more-button {
+.load-more-button,
+.open-viewer-button {
   min-width: 0;
   margin: 0;
   white-space: nowrap;

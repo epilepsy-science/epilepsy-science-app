@@ -7,6 +7,7 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "sh scripts/dev.sh",
+    "prod": "sh scripts/prod.sh",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "start": "node .output/server/index.mjs",
