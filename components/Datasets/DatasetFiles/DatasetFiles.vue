@@ -69,15 +69,22 @@ function handleNavigateBreadcrumb(directoryPath) {
   getDatasetFiles(directoryPath)
 }
 
+let filesRequestId = 0
+
 function getDatasetFiles(selectedDirectoryPath = '', loadMoreFiles = false) {
   if(!loadMoreFiles) {
     offset.value = 0
+    isLoadingMore.value = false
   }
   directoryPath.value = selectedDirectoryPath
-  const url = `${getFilesUrl.value}?path=${selectedDirectoryPath}&limit=${limit.value}&offset=${offset.value}`
+  const requestId = ++filesRequestId
+  const requestOffset = offset.value
+  const url = `${getFilesUrl.value}?path=${selectedDirectoryPath}&limit=${limit.value}&offset=${requestOffset}`
   useSendXhr(url).then((response) => {
+    // Ignore the answer if another folder was opened meanwhile.
+    if (requestId !== filesRequestId) return
     const files = props.datasetType === 'release' ? response.assets : response.files
-    if (offset.value > 0) {
+    if (requestOffset > 0) {
       datasetFiles.value.push(...files)
     } else {
       totalFileCount.value = response.totalCount
@@ -86,11 +93,14 @@ function getDatasetFiles(selectedDirectoryPath = '', loadMoreFiles = false) {
     }
   })
   .catch((error) => {
+    if (requestId !== filesRequestId) return
     console.log('error', error)
     hasError.value = true
   })
   .finally(() => {
+    if (requestId !== filesRequestId) return
     isLoading.value = false
+    isLoadingMore.value = false
   })
 }
 
@@ -99,7 +109,11 @@ const loadedFileCount = computed(() => {
   return datasetFiles.value.length || 0
 })
 
+const isLoadingMore = ref(false)
+const hasMoreFiles = computed(() => loadedFileCount.value < totalFileCount.value)
+
 function loadMore() {
+  isLoadingMore.value = true
   offset.value = offset.value + limit.value
   getDatasetFiles(directoryPath.value, true)
 }
@@ -320,10 +334,8 @@ function getRouteParams(data) {
       :total-file-count="totalFileCount"
       :loaded-file-count="loadedFileCount"
       :directory-path="directoryPath"
-      :limit="limit"
       :show-open-viewer="!!viewerMefFile"
       @navigate-breadcrumb="handleNavigateBreadcrumb"
-      @load-more-files="loadMore"
       @open-viewer="openMefViewer"
     />
     <public-archive-status
@@ -407,6 +419,20 @@ function getRouteParams(data) {
       </template>
 
     </el-table>
+
+    <div v-if="!hasError && hasMoreFiles" class="files-footer">
+      <span class="files-footer-count">
+        Showing {{ loadedFileCount }} of {{ totalFileCount }} files
+      </span>
+      <bf-button
+        class="load-more-button"
+        :processing="isLoadingMore"
+        processing-text="Loading..."
+        @click="loadMore"
+      >
+        Load More
+      </bf-button>
+    </div>
 
     <div v-if="hasError && !isEmbargoed">
       <p>Sorry, an error has occurred</p>
@@ -593,6 +619,25 @@ function getRouteParams(data) {
         margin-top: 0;
       }
     }
+  }
+
+  .files-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px 16px;
+    margin-top: 16px;
+  }
+
+  .files-footer-count {
+    font-size: 14px;
+    color: variables.$mediumGrey;
+  }
+
+  .load-more-button {
+    min-width: 0;
+    margin: 0;
   }
 
   .selection-menu-wrap {
