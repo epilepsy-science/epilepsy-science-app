@@ -203,6 +203,8 @@ export default defineNuxtConfig({
       workspace_app_host:
         process.env.PENNSIEVE_WORKSPACE_APP_HOST || "https://app.pennsieve.io",
       deploy_env: process.env.DEPLOY_ENV || "prod",
+      // Google Analytics 4 (plugins/gtag.client.js); used when deploy_env is prod.
+      ga_measurement_id: process.env.GA_MEASUREMENT_ID || "G-3GNVTV9JKL",
       orthogonal_viewer_url:
         process.env.PENNSIEVE_ORTHOGONAL_VIEWER_URL ||
         "https://orthogonal-viewer.pennsieve.io",
