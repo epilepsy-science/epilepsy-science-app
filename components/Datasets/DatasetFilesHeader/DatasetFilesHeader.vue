@@ -56,11 +56,11 @@
     <div class="file-count">
       <span class="file-count-message">{{ fileCountMessage }}</span>
       <bf-button
-        v-if="showLoadMore"
-        class="load-more-button"
-        @click="loadMoreFiles"
+        v-if="showOpenViewer"
+        class="open-viewer-button"
+        @click="openViewer"
       >
-        Load More
+        Open Viewer
       </bf-button>
     </div>
   </div>
@@ -91,13 +91,13 @@ export default {
       type: Number,
       default: 0
     },
-    limit: {
-      type: Number,
-      default: 100
-    },
     loadedFileCount: {
       type: Number,
       default: 0
+    },
+    showOpenViewer: {
+      type: Boolean,
+      default: false
     }
   },
 
@@ -112,9 +112,6 @@ export default {
   computed: {
     fileCountMessage() {
       return `1 - ${this.loadedFileCount} of ${this.totalFileCount} files`
-    },
-    showLoadMore() {
-      return this.totalFileCount > this.limit && this.loadedFileCount !== this.totalFileCount
     },
     segmentedPath() {
       let path = []
@@ -192,10 +189,10 @@ export default {
     },
 
     /**
-     * Loads more dataset files in table
+     * Opens the timeseries viewer for the folder's MEF recording
      */
-    loadMoreFiles() {
-      this.$emit('load-more-files')
+    openViewer() {
+      this.$emit('open-viewer')
     }
   }
 }
@@ -290,7 +287,7 @@ a.segment-name {
   color: $mediumGrey;
 }
 
-.load-more-button {
+.open-viewer-button {
   min-width: 0;
   margin: 0;
   white-space: nowrap;

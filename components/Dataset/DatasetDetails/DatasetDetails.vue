@@ -391,7 +391,7 @@ function onClickCopy() {
         <!-- eslint-disable vue/no-v-html -->
         <div class="description-container" v-html="parsedMarkdown" />
         <h3 id="files" class="discover-content-title files-title">
-          Files
+          Dataset Files
         </h3>
         <div class="es-heading-bar mb-24"><i></i></div>
         <dataset-files
