@@ -390,6 +390,10 @@ function onClickCopy() {
         <div class="es-heading-bar"><i></i></div>
         <!-- eslint-disable vue/no-v-html -->
         <div class="description-container" v-html="parsedMarkdown" />
+        <h3 id="files" class="discover-content-title files-title">
+          Dataset Files
+        </h3>
+        <div class="es-heading-bar mb-24"><i></i></div>
         <dataset-files
           :is-embargoed="isDatasetEmbargoed"
           :embargoed-release-date="embargoedReleaseDate"
@@ -806,6 +810,11 @@ function onClickCopy() {
     max-height: calc(100vh - 48px);
     overflow-y: auto;
   }
+}
+
+.files-title {
+  margin-top: 48px;
+  scroll-margin-top: 24px;
 }
 
 /* Markdown styles */

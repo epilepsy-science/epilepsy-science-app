@@ -5,11 +5,12 @@ import BfButton from "~/components/Shared/BfButton/BfButton.vue";
 import IconUpload from "~/components/Icons/IconUpload.vue";
 import IconRemove from "~/components/Icons/IconRemove.vue";
 import {useMainStore} from '~/store/index.js'
-import DatasetFilesFooter from "~/components/Datasets/DatasetFilesFooter/DatasetFilesFooter.vue";
 import DatasetFilesHeader from "~/components/Datasets/DatasetFilesHeader/DatasetFilesHeader.vue";
 import AgentDownloadCommand from "~/components/Dataset/AgentDownloadCommand/AgentDownloadCommand.vue";
 import PublicArchiveStatus from "~/components/Dataset/PublicArchiveStatus/PublicArchiveStatus.vue";
 import {usePublicArchive} from "~/composables/usePublicArchive";
+import {useViewerAssets} from "~/composables/useViewerAssets";
+import {pickZarrTimeseriesAsset} from "~/utils/viewerAssets";
 import {
   isActive,
   publicDownloadsBase,
@@ -58,7 +59,6 @@ onMounted(() => {
   if (remembered.length) resumeArchive(remembered[remembered.length - 1])
 })
 
-const isLoggedin = ref(false)
 const offset = ref(0)
 const limit = ref(100)
 const datasetFiles = ref([])
@@ -69,27 +69,38 @@ function handleNavigateBreadcrumb(directoryPath) {
   getDatasetFiles(directoryPath)
 }
 
+let filesRequestId = 0
+
 function getDatasetFiles(selectedDirectoryPath = '', loadMoreFiles = false) {
   if(!loadMoreFiles) {
     offset.value = 0
+    isLoadingMore.value = false
   }
   directoryPath.value = selectedDirectoryPath
-  const url = `${getFilesUrl.value}?path=${selectedDirectoryPath}&limit=${limit.value}&offset=${offset.value}`
+  const requestId = ++filesRequestId
+  const requestOffset = offset.value
+  const url = `${getFilesUrl.value}?path=${selectedDirectoryPath}&limit=${limit.value}&offset=${requestOffset}`
   useSendXhr(url).then((response) => {
+    // Ignore the answer if another folder was opened meanwhile.
+    if (requestId !== filesRequestId) return
     const files = props.datasetType === 'release' ? response.assets : response.files
-    if (offset.value > 0) {
+    if (requestOffset > 0) {
       datasetFiles.value.push(...files)
     } else {
       totalFileCount.value = response.totalCount
       datasetFiles.value = files
+      findViewableMefFile(files)
     }
   })
   .catch((error) => {
+    if (requestId !== filesRequestId) return
     console.log('error', error)
     hasError.value = true
   })
   .finally(() => {
+    if (requestId !== filesRequestId) return
     isLoading.value = false
+    isLoadingMore.value = false
   })
 }
 
@@ -98,9 +109,41 @@ const loadedFileCount = computed(() => {
   return datasetFiles.value.length || 0
 })
 
+const isLoadingMore = ref(false)
+const hasMoreFiles = computed(() => loadedFileCount.value < totalFileCount.value)
+
 function loadMore() {
+  isLoadingMore.value = true
   offset.value = offset.value + limit.value
   getDatasetFiles(directoryPath.value, true)
+}
+
+// ---- MEF Viewer ----
+// A MEF recording is a folder with one .mef file per channel, all in one
+// package, so the first MEF file's viewer assets stand for the whole folder.
+const { fetchViewerAssets } = useViewerAssets()
+const viewerMefFile = ref(null)
+let mefLookupId = 0
+
+async function findViewableMefFile(files) {
+  viewerMefFile.value = null
+  const lookupId = ++mefLookupId
+  if (props.datasetType !== 'research') return
+
+  const firstMefFile = files.find((file) => (file.fileType || '').toUpperCase() === 'MEF')
+  if (!firstMefFile?.sourcePackageId) return
+
+  const assets = await fetchViewerAssets(firstMefFile.sourcePackageId)
+  // Ignore the answer if another folder was opened meanwhile.
+  if (lookupId !== mefLookupId) return
+  if (pickZarrTimeseriesAsset(assets)) {
+    viewerMefFile.value = firstMefFile
+  }
+}
+
+function openMefViewer() {
+  setPackage(viewerMefFile.value)
+  navigateTo(getRouteParams(viewerMefFile.value))
 }
 
 // ---- Table Functions ----
@@ -282,20 +325,6 @@ function getRouteParams(data) {
     query: { datasetId: props.datasetId, version: props.version, path: data.path }
   }
 }
-
-// TODO: replace with packageType check once the API returns it on directory rows
-function isTimeseriesDirectory(row) {
-  const type = (row.type || '').toLowerCase()
-  if (type !== 'directory' && type !== 'folder') return false
-  const path = (row.path || row.name || '').toLowerCase()
-  return path.includes('ieeg-mef')
-}
-
-function handleTimeseriesDirectoryClick(row) {
-  const packageData = { ...row, fileType: 'MEF' }
-  setPackage(packageData)
-  navigateTo(getRouteParams(packageData))
-}
 </script>
 
 <template>
@@ -305,9 +334,9 @@ function handleTimeseriesDirectoryClick(row) {
       :total-file-count="totalFileCount"
       :loaded-file-count="loadedFileCount"
       :directory-path="directoryPath"
-      :limit="limit"
+      :show-open-viewer="!!viewerMefFile"
       @navigate-breadcrumb="handleNavigateBreadcrumb"
-      @load-more-files="loadMore"
+      @open-viewer="openMefViewer"
     />
     <public-archive-status
       class="archive-status mb-16"
@@ -351,14 +380,12 @@ function handleTimeseriesDirectoryClick(row) {
       @selection-change="handleTableSelectionChange"
     >
       <el-table-column v-if="props.datasetType === 'research'" type="selection" align="center" />
-      <el-table-column label="File Name">
+      <el-table-column label="File Name" min-width="240">
         <template #default="scope">
           <div class="file-name-container">
             <img
               :src="useFileIcon(scope.row.icon, scope.row.type)"
               alt="Icon"
-              :class="{ 'clickable-icon': isTimeseriesDirectory(scope.row) }"
-              @click="isTimeseriesDirectory(scope.row) && handleTimeseriesDirectoryClick(scope.row)"
             />
             <div v-if="formatType(scope.row) === 'Folder'" class="name">
               <ClientOnly>
@@ -382,8 +409,8 @@ function handleTimeseriesDirectoryClick(row) {
           </div>
         </template>
       </el-table-column>
-      <el-table-column :formatter="formatType" label="Type" />
-      <el-table-column :formatter="formatStorage" prop="size" label="Size"/>
+      <el-table-column :formatter="formatType" label="Type" width="180" />
+      <el-table-column :formatter="formatStorage" prop="size" label="Size" width="140" align="right" header-align="right" />
 
       <template #empty>
         <div class="empty-table">
@@ -393,21 +420,26 @@ function handleTimeseriesDirectoryClick(row) {
 
     </el-table>
 
+    <div v-if="!hasError && hasMoreFiles" class="files-footer">
+      <span class="files-footer-count">
+        Showing {{ loadedFileCount }} of {{ totalFileCount }} files
+      </span>
+      <bf-button
+        class="load-more-button"
+        :processing="isLoadingMore"
+        processing-text="Loading..."
+        @click="loadMore"
+      >
+        Load More
+      </bf-button>
+    </div>
+
     <div v-if="hasError && !isEmbargoed">
       <p>Sorry, an error has occurred</p>
       <bf-button @click="getDatasetFiles">
         Try again
       </bf-button>
     </div>
-
-    <dataset-files-footer
-      v-if="!isEmbargoed || isLoggedin"
-      :limit="limit"
-      :total-file-count="totalFileCount"
-      :loaded-file-count="loadedFileCount"
-      :files="datasetFiles"
-      @load-more-files="loadMore"
-    />
 
     <client-only>
     <el-dialog
@@ -506,35 +538,13 @@ function handleTimeseriesDirectoryClick(row) {
     }
 
     .el-table__header-wrapper {
-      height: 40px;
+      border: solid 1px $es-border;
+      border-bottom: none;
       .el-table__header {
-        border-right: solid 1px $es-border;
         .el-table_1_column_1 {
           :deep(.el-checkbox__input) {
             margin-left: 1px;
           }
-        }
-        .el-table_1_column_2 {
-          .cell {
-            text-align: left;
-          }
-        }
-        .el-table_1_column_3 {
-          text-align: right;
-        }
-      }
-    }
-
-    .el-table__row {
-      .el-table_1_column_2 {
-        .cell {
-          text-align: center;
-        }
-      }
-
-      .el-table_1_column_3 {
-        .cell {
-          text-align: right;
         }
       }
     }
@@ -556,12 +566,6 @@ function handleTimeseriesDirectoryClick(row) {
       }
     }
 
-    .el-table__header {
-      .el-table_1_column_2 {
-        text-align: center;
-      }
-    }
-
     th.is-leaf {
       background-color: #f7f9fb;
       color: #555;
@@ -577,7 +581,7 @@ function handleTimeseriesDirectoryClick(row) {
     }
 
     td {
-      padding: 5px 0 5px 0;
+      padding: 12px 0;
       border-color: $es-border;
     }
 
@@ -609,22 +613,31 @@ function handleTimeseriesDirectoryClick(row) {
         height: 20px;
         width: 20px;
         margin: 2px 5px 0 0;
-
-        &.clickable-icon {
-          cursor: pointer;
-          border-radius: 3px;
-          transition: background-color 0.15s;
-
-          &:hover {
-            background-color: rgba(0, 0, 0, 0.08);
-          }
-        }
       }
 
       .name {
         margin-top: 0;
       }
     }
+  }
+
+  .files-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px 16px;
+    margin-top: 16px;
+  }
+
+  .files-footer-count {
+    font-size: 14px;
+    color: variables.$mediumGrey;
+  }
+
+  .load-more-button {
+    min-width: 0;
+    margin: 0;
   }
 
   .selection-menu-wrap {

@@ -1,39 +1,67 @@
 <template>
   <div class="files-header">
-    <div class="row end-xs">
-      <div class="col-xs file-path">
-        <div
-          v-for="{name, id} in segmentedPath"
-          :key="`${name}-${id}`"
-          class="path"
-        >
-         <template v-if="id !== segmentedPath.length - 1">
-          <a href="#" @click.prevent="handleNavigateBreadcrumb(id)"> {{ name }}</a>
-          <span> /</span>
-         </template>
-         <template v-else>
-          <strong>{{ name }}</strong>
-         </template>
-        </div>
-      </div>
-      <div
-        :class="[
-          totalFileCount > limit && loadedFileCount !== totalFileCount
-            ? 'col-xs-3 file-count'
-            : 'col-xs-2 file-count'
-        ]"
+    <nav class="file-path" aria-label="File path">
+      <span
+        v-for="segment in visibleSegments"
+        :key="segment.collapsed ? 'collapsed' : `${segment.name}-${segment.id}`"
+        class="path-segment"
+        :class="{'is-current': !segment.collapsed && segment.id === segmentedPath.length - 1}"
       >
-        <p>
-          <strong>{{ fileCountMessage }}</strong>
-        </p>
-
-        <bf-button
-          v-if="showLoadMore"
-          @click="loadMoreFiles"
-        >
-          Load More
-        </bf-button>
-      </div>
+        <template v-if="segment.collapsed">
+          <el-dropdown trigger="click" @command="handleNavigateBreadcrumb">
+            <button type="button" class="collapsed-toggle" aria-label="Show hidden folders">…</button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item
+                  v-for="{name, id} in collapsedSegments"
+                  :key="`${name}-${id}`"
+                  :command="id"
+                >
+                  {{ name }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+          <span class="path-separator">/</span>
+        </template>
+        <template v-else-if="segment.id !== segmentedPath.length - 1">
+          <a
+            href="#"
+            class="segment-name"
+            @mouseenter="showFullName($event, segment.name)"
+            @mouseleave="hideFullName"
+            @click.prevent="handleNavigateBreadcrumb(segment.id)"
+          >{{ segment.name }}</a>
+          <span class="path-separator">/</span>
+        </template>
+        <strong
+          v-else
+          class="segment-name"
+          @mouseenter="showFullName($event, segment.name)"
+          @mouseleave="hideFullName"
+        >{{ segment.name }}</strong>
+      </span>
+      <!-- One shared tooltip, pointed at whichever truncated name is hovered -->
+      <el-tooltip
+        :visible="isFullNameVisible"
+        :virtual-ref="fullNameTarget"
+        virtual-triggering
+        placement="top"
+      >
+        <template #content>
+          <span class="full-name">{{ fullNameText }}</span>
+        </template>
+      </el-tooltip>
+    </nav>
+    <div class="file-count">
+      <span class="file-count-message">{{ fileCountMessage }}</span>
+      <bf-button
+        v-if="showOpenViewer"
+        class="open-viewer-button"
+        @click="openViewer"
+      >
+        Open Viewer
+      </bf-button>
     </div>
   </div>
 </template>
@@ -42,6 +70,10 @@
 import BfButton from '~/components/Shared/BfButton/BfButton.vue'
 
 const ROOT_PATH_NAME = 'Root Directory'
+// Paths deeper than this collapse their middle folders into a dropdown
+const MAX_VISIBLE_SEGMENTS = 4
+// Folders kept visible at the end of a collapsed path (parent + current)
+const TRAILING_VISIBLE_SEGMENTS = 2
 
 export default {
   name: 'DatasetFilesHeader',
@@ -59,22 +91,27 @@ export default {
       type: Number,
       default: 0
     },
-    limit: {
-      type: Number,
-      default: 100
-    },
     loadedFileCount: {
       type: Number,
       default: 0
+    },
+    showOpenViewer: {
+      type: Boolean,
+      default: false
+    }
+  },
+
+  data() {
+    return {
+      fullNameTarget: null,
+      fullNameText: '',
+      isFullNameVisible: false
     }
   },
 
   computed: {
     fileCountMessage() {
       return `1 - ${this.loadedFileCount} of ${this.totalFileCount} files`
-    },
-    showLoadMore() {
-      return this.totalFileCount > this.limit && this.loadedFileCount !== this.totalFileCount
     },
     segmentedPath() {
       let path = []
@@ -89,10 +126,53 @@ export default {
         })
       }
       return path
+    },
+    isPathCollapsed() {
+      return this.segmentedPath.length > MAX_VISIBLE_SEGMENTS
+    },
+    collapsedSegments() {
+      return this.isPathCollapsed
+        ? this.segmentedPath.slice(1, -TRAILING_VISIBLE_SEGMENTS)
+        : []
+    },
+    visibleSegments() {
+      if (!this.isPathCollapsed) {
+        return this.segmentedPath
+      }
+      return [
+        this.segmentedPath[0],
+        {collapsed: true},
+        ...this.segmentedPath.slice(-TRAILING_VISIBLE_SEGMENTS)
+      ]
+    }
+  },
+
+  watch: {
+    // The hovered name is removed on navigation, so mouseleave never fires
+    directoryPath() {
+      this.hideFullName()
     }
   },
 
   methods: {
+    /**
+     * Shows the full folder name in a tooltip, only when it is truncated
+     */
+    showFullName(event, name) {
+      const nameElement = event.currentTarget
+      if (nameElement.scrollWidth <= nameElement.clientWidth) {
+        this.hideFullName()
+        return
+      }
+      this.fullNameTarget = nameElement
+      this.fullNameText = name
+      this.isFullNameVisible = true
+    },
+
+    hideFullName() {
+      this.isFullNameVisible = false
+    },
+
     handleNavigateBreadcrumb(segmentId) {
       // rebuild the directoryPath and remove 'Root Directory/' from the start
       let rebuiltPath = this.segmentedPath
@@ -109,10 +189,10 @@ export default {
     },
 
     /**
-     * Loads more dataset files in table
+     * Opens the timeseries viewer for the folder's MEF recording
      */
-    loadMoreFiles() {
-      this.$emit('load-more-files')
+    openViewer() {
+      this.$emit('open-viewer')
     }
   }
 }
@@ -120,46 +200,96 @@ export default {
 
 <style lang="scss" scoped>
 .files-header {
-  .path-strong {
-    font-weight: bold;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+
+.file-path {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.path-segment {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+
+  &.is-current {
+    flex: 1 1 auto;
   }
 
-  .path-regular {
-    font-weight: normal;
-  }
+  a {
+    color: $es-primary-color;
+    text-decoration: none;
 
-  .file-count {
-    display: flex;
-    justify-content: flex-end;
-  }
-  .space {
-    margin-right: -38px;
-  }
-  .file-path {
-    display: inherit;
-    .path {
-      margin-top: 14px;
+    &:hover {
+      text-decoration: underline;
     }
   }
-  p {
-    margin-right: 15px;
-    font-size: 12px;
-    margin-top: 11px;
-    margin-bottom: 28px;
+}
+
+.segment-name {
+  display: inline-block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+a.segment-name {
+  max-width: 180px;
+}
+
+.full-name {
+  display: inline-block;
+  max-width: 480px;
+  word-break: break-all;
+}
+
+.collapsed-toggle {
+  padding: 0 6px;
+  border: 1px solid $lineColor1;
+  border-radius: 4px;
+  background: none;
+  color: $es-primary-color;
+  font: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+
+  &:hover {
+    background: $background;
   }
-  .bf-button {
-    min-width: 0;
-    margin-bottom: 16px;
-  }
-  .files-route {
-    .path {
-      display: inline-block;
-    }
-    font-size: 14px;
-  }
-  .files-button {
-    display: flex;
-    flex-direction: row;
-  }
+}
+
+.path-separator {
+  margin: 0 8px;
+  color: $lightGrey;
+}
+
+.file-count {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+}
+
+.file-count-message {
+  font-size: 14px;
+  color: $mediumGrey;
+}
+
+.open-viewer-button {
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
 }
 </style>

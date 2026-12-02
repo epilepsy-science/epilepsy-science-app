@@ -7,6 +7,7 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "sh scripts/dev.sh",
+    "prod": "sh scripts/prod.sh",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "start": "node .output/server/index.mjs",
@@ -27,8 +28,8 @@
     "@duckdb/duckdb-wasm": "^1.33.1-dev45.0",
     "@element-plus/icons-vue": "^2.3.1",
     "@nuxtjs/sitemap": "^5.1.4",
-    "@pennsieve-viz/core": "0.3.3",
-    "@pennsieve-viz/tsviewer": "1.1.15",
+    "@pennsieve-viz/core": "0.3.5",
+    "@pennsieve-viz/tsviewer": "2.4.2",
     "@pennsieve/notebooks": "^0.3.0",
     "@pinia/nuxt": "^0.11.0",
     "algoliasearch": "^4.19.1",
