@@ -91,18 +91,17 @@
         <div class="form-actions">
           <el-button @click="onCancel">Cancel</el-button>
           <el-button :disabled="!isProposalDirty" @click="onSaveProposal">Save Proposal</el-button>
-          <el-button type="primary" :disabled="!isProposalComplete" @click="onSubmitProposal">
+          <el-button
+            type="primary"
+            :disabled="!isProposalComplete"
+            :loading="isSubmitting"
+            @click="onSubmitProposal"
+          >
             Submit Proposal
           </el-button>
         </div>
       </el-form>
     </div>
-
-    <SubmitProposalDialog
-      v-model="isSubmitDialogVisible"
-      :is-submitting="isSubmitting"
-      @confirm="onConfirmSubmission"
-    />
   </div>
 </template>
 
@@ -111,12 +110,17 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { CircleCheckFilled, InfoFilled } from '@element-plus/icons-vue'
 import { createEmptyProposal, useDatasetProposal } from '~/composables/useDatasetProposal'
+import { useVisitorStore } from '~/store/visitor'
 
 type ProposalFieldKey = keyof ReturnType<typeof createEmptyProposal>
+
+// Proposals come from a signed-in Pennsieve account
+definePageMeta({ middleware: 'visitor' })
 
 useHead({ title: 'Propose a Dataset - Epilepsy.Science' })
 
 const router = useRouter()
+const visitor = useVisitorStore()
 const { loadDraft, saveDraft, clearDraft, submitProposal } = useDatasetProposal()
 
 const repositoryQuestions: { key: ProposalFieldKey; label: string }[] = [
@@ -186,22 +190,31 @@ const onCancel = async () => {
   router.push('/')
 }
 
-const isSubmitDialogVisible = ref(false)
 const isSubmitting = ref(false)
 
 const onSubmitProposal = async () => {
   const isFormValid = await proposalFormRef.value?.validate().catch(() => false)
-  if (isFormValid) isSubmitDialogVisible.value = true
-}
+  if (!isFormValid) return
 
-const onConfirmSubmission = async (submitter: { name: string; email: string }) => {
+  const visitorProfile = (visitor.profile ?? {}) as { firstName?: string; lastName?: string; email?: string }
+  const submitter = {
+    name: [visitorProfile.firstName, visitorProfile.lastName].filter(Boolean).join(' '),
+    email: visitorProfile.email ?? '',
+  }
+  const submitterLabel = submitter.name ? `${submitter.name} (${submitter.email})` : submitter.email
+  const isConfirmed = await ElMessageBox.confirm(
+    `This proposal will be submitted from your Pennsieve account, ${submitterLabel}. Our team will follow up by email.`,
+    'Submit proposal?',
+    { confirmButtonText: 'Submit', cancelButtonText: 'Back', type: 'info' }
+  ).then(() => true).catch(() => false)
+  if (!isConfirmed) return
+
   isSubmitting.value = true
   try {
     await submitProposal({ ...proposalForm }, submitter)
     clearDraft()
     Object.assign(proposalForm, createEmptyProposal())
     lastSavedSnapshot.value = JSON.stringify(proposalForm)
-    isSubmitDialogVisible.value = false
     ElMessage({ message: 'Thank you! Your dataset proposal has been submitted.', type: 'success' })
     router.push('/')
   } catch {

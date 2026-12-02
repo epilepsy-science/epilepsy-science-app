@@ -190,9 +190,9 @@ export default defineNuxtConfig({
       INTERNAL_TRAFFIC_KEY:
         process.env.INTERNAL_TRAFFIC_KEY || "internal_traffic",
       INTERNAL_TRAFFIC_VALUE: process.env.INTERNAL_TRAFFIC_VALUE || "internal",
-      userPoolId: process.env.USER_POOL_ID || "us-east-1_FVLhJ7CQA",
+      userPoolId: process.env.USER_POOL_ID || "us-east-1_b1NyxYcr0",
       userPoolWebClientId:
-        process.env.USER_POOL_WEB_CLIENT_ID || "703lm5d8odccu21pagcfjkeaea",
+        process.env.USER_POOL_WEB_CLIENT_ID || "670mo7si81pcc3sfub7o1914d8",
       pennsieve_api_host: process.env.PENNSIEVE_API_HOST || "https://api.pennsieve.io",
       api2_host: process.env.PENNSIEVE_API2_HOST || "https://api2.pennsieve.io",
       packages_api_host: process.env.PACKAGES_API_HOST || "https://api2.pennsieve.io/packages",

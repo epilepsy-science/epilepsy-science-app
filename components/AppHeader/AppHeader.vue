@@ -59,7 +59,8 @@ onMounted(() => visitor.load());
 async function signOut(clickEvent) {
   closeDropdown(clickEvent);
   await visitor.signOut();
-  if (route.path.startsWith("/notebooks")) router.push("/");
+  // Pages that need a sign-in send the visitor home
+  if (/^\/(notebooks|dataset-proposal)(\/|$)/.test(route.path)) router.push("/");
 }
 const isDataSection = computed(() => /^\/(projects|data|datasets)(\/|$)/.test(route.path));
 

@@ -1,4 +1,4 @@
-// Notebooks run as the visitor: without their own sign-in, to the sign-in
+// Pages that run as the visitor (notebooks, dataset proposals): without their own sign-in, to the sign-in
 // page and back.
 import { useVisitorStore } from '@/store/visitor'
 

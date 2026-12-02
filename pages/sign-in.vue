@@ -1,9 +1,9 @@
 <template>
   <section class="auth">
     <div v-if="state !== 'checking'" class="card">
-      <p class="es-label">Notebooks</p>
+      <p class="es-label">{{ signInContext.label }}</p>
       <h1>Sign in</h1>
-      <p class="sub">Use your Pennsieve account. Notebooks run as you.</p>
+      <p class="sub">{{ signInContext.subtitle }}</p>
 
       <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" class="error" />
 
@@ -94,6 +94,13 @@ const totpSecret = ref('')
 const signUpUrl = `${runtimeConfig.public.workspace_app_host}/sign-up`
 
 const landingPath = () => safeRedirectPath(route.query.redirectTo) || '/notebooks'
+
+// The wording follows where the visitor is headed after signing in.
+const signInContext = computed(() =>
+  landingPath().startsWith('/dataset-proposal')
+    ? { label: 'Propose a dataset', subtitle: 'Use your Pennsieve account. Our team follows up on your proposal by email.' }
+    : { label: 'Notebooks', subtitle: 'Use your Pennsieve account. Notebooks run as you.' }
+)
 
 async function finish() {
   await visitor.load(true)
