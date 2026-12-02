@@ -202,6 +202,10 @@ export default defineNuxtConfig({
       download_public_host: process.env.PENNSIEVE_DOWNLOAD_PUBLIC_HOST || "",
       workspace_app_host:
         process.env.PENNSIEVE_WORKSPACE_APP_HOST || "https://app.pennsieve.io",
+      // The Epilepsy.Science repository in Pennsieve's publishing service,
+      // which dataset proposals are submitted to
+      proposal_repository_node_id:
+        process.env.PENNSIEVE_PROPOSAL_REPOSITORY_NODE_ID || "N:organization:f921dd34-f0f3-417a-bbe6-23f71020146f",
       deploy_env: process.env.DEPLOY_ENV || "prod",
       orthogonal_viewer_url:
         process.env.PENNSIEVE_ORTHOGONAL_VIEWER_URL ||
