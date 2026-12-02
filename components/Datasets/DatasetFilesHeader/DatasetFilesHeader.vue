@@ -56,13 +56,6 @@
     <div class="file-count">
       <span class="file-count-message">{{ fileCountMessage }}</span>
       <bf-button
-        v-if="showLoadMore"
-        class="load-more-button"
-        @click="loadMoreFiles"
-      >
-        Load More
-      </bf-button>
-      <bf-button
         v-if="showOpenViewer"
         class="open-viewer-button"
         @click="openViewer"
@@ -81,8 +74,6 @@ const ROOT_PATH_NAME = 'Root Directory'
 const MAX_VISIBLE_SEGMENTS = 4
 // Folders kept visible at the end of a collapsed path (parent + current)
 const TRAILING_VISIBLE_SEGMENTS = 2
-// Load More is switched off for now; folders show the first page only
-const IS_LOAD_MORE_ENABLED = false
 
 export default {
   name: 'DatasetFilesHeader',
@@ -99,10 +90,6 @@ export default {
     totalFileCount: {
       type: Number,
       default: 0
-    },
-    limit: {
-      type: Number,
-      default: 100
     },
     loadedFileCount: {
       type: Number,
@@ -125,9 +112,6 @@ export default {
   computed: {
     fileCountMessage() {
       return `1 - ${this.loadedFileCount} of ${this.totalFileCount} files`
-    },
-    showLoadMore() {
-      return IS_LOAD_MORE_ENABLED && this.totalFileCount > this.limit && this.loadedFileCount !== this.totalFileCount
     },
     segmentedPath() {
       let path = []
@@ -202,13 +186,6 @@ export default {
         rebuiltPath = ''
       }
       this.$emit('navigate-breadcrumb', rebuiltPath)
-    },
-
-    /**
-     * Loads more dataset files in table
-     */
-    loadMoreFiles() {
-      this.$emit('load-more-files')
     },
 
     /**
@@ -310,7 +287,6 @@ a.segment-name {
   color: $mediumGrey;
 }
 
-.load-more-button,
 .open-viewer-button {
   min-width: 0;
   margin: 0;
