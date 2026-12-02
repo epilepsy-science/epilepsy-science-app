@@ -5,7 +5,6 @@ import BfButton from "~/components/Shared/BfButton/BfButton.vue";
 import IconUpload from "~/components/Icons/IconUpload.vue";
 import IconRemove from "~/components/Icons/IconRemove.vue";
 import {useMainStore} from '~/store/index.js'
-import DatasetFilesFooter from "~/components/Datasets/DatasetFilesFooter/DatasetFilesFooter.vue";
 import DatasetFilesHeader from "~/components/Datasets/DatasetFilesHeader/DatasetFilesHeader.vue";
 import AgentDownloadCommand from "~/components/Dataset/AgentDownloadCommand/AgentDownloadCommand.vue";
 import PublicArchiveStatus from "~/components/Dataset/PublicArchiveStatus/PublicArchiveStatus.vue";
@@ -58,7 +57,6 @@ onMounted(() => {
   if (remembered.length) resumeArchive(remembered[remembered.length - 1])
 })
 
-const isLoggedin = ref(false)
 const offset = ref(0)
 const limit = ref(100)
 const datasetFiles = ref([])
@@ -351,7 +349,7 @@ function handleTimeseriesDirectoryClick(row) {
       @selection-change="handleTableSelectionChange"
     >
       <el-table-column v-if="props.datasetType === 'research'" type="selection" align="center" />
-      <el-table-column label="File Name">
+      <el-table-column label="File Name" min-width="240">
         <template #default="scope">
           <div class="file-name-container">
             <img
@@ -382,8 +380,8 @@ function handleTimeseriesDirectoryClick(row) {
           </div>
         </template>
       </el-table-column>
-      <el-table-column :formatter="formatType" label="Type" />
-      <el-table-column :formatter="formatStorage" prop="size" label="Size"/>
+      <el-table-column :formatter="formatType" label="Type" width="180" />
+      <el-table-column :formatter="formatStorage" prop="size" label="Size" width="140" align="right" header-align="right" />
 
       <template #empty>
         <div class="empty-table">
@@ -399,15 +397,6 @@ function handleTimeseriesDirectoryClick(row) {
         Try again
       </bf-button>
     </div>
-
-    <dataset-files-footer
-      v-if="!isEmbargoed || isLoggedin"
-      :limit="limit"
-      :total-file-count="totalFileCount"
-      :loaded-file-count="loadedFileCount"
-      :files="datasetFiles"
-      @load-more-files="loadMore"
-    />
 
     <client-only>
     <el-dialog
@@ -506,35 +495,13 @@ function handleTimeseriesDirectoryClick(row) {
     }
 
     .el-table__header-wrapper {
-      height: 40px;
+      border: solid 1px $es-border;
+      border-bottom: none;
       .el-table__header {
-        border-right: solid 1px $es-border;
         .el-table_1_column_1 {
           :deep(.el-checkbox__input) {
             margin-left: 1px;
           }
-        }
-        .el-table_1_column_2 {
-          .cell {
-            text-align: left;
-          }
-        }
-        .el-table_1_column_3 {
-          text-align: right;
-        }
-      }
-    }
-
-    .el-table__row {
-      .el-table_1_column_2 {
-        .cell {
-          text-align: center;
-        }
-      }
-
-      .el-table_1_column_3 {
-        .cell {
-          text-align: right;
         }
       }
     }
@@ -556,12 +523,6 @@ function handleTimeseriesDirectoryClick(row) {
       }
     }
 
-    .el-table__header {
-      .el-table_1_column_2 {
-        text-align: center;
-      }
-    }
-
     th.is-leaf {
       background-color: #f7f9fb;
       color: #555;
@@ -577,7 +538,7 @@ function handleTimeseriesDirectoryClick(row) {
     }
 
     td {
-      padding: 5px 0 5px 0;
+      padding: 12px 0;
       border-color: $es-border;
     }
 
