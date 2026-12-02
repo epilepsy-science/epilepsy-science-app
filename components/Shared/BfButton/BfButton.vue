@@ -122,7 +122,7 @@
     }
     &:not([disabled]) {
       &:hover, &:focus {
-        background: $purple_3
+        background: $es-primary-dark
       }
       &:hover {
         box-shadow: 2px 2px 4px rgba(0,0,0,.25);

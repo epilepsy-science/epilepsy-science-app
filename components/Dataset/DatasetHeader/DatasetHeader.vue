@@ -164,6 +164,13 @@ const getDatasetImage = computed(() => {
 })
 
 /**
+ * Scrolls down to the Files section of the dataset page
+ */
+function scrollToFilesSection() {
+  document.getElementById('files')?.scrollIntoView({ behavior: 'smooth' })
+}
+
+/**
  * Returns the files associated with the dataset
  * @returns {String}
  */
@@ -468,9 +475,14 @@ const isRehydrationModalVisible = ref(false)
           <div class="header-stats-block">
             <IconFiles class="mr-8" :height="20" :width="20"/>
             <div>
-              <template v-if="datasetFiles > 0">
+              <a
+                v-if="datasetFiles > 0"
+                href="#files"
+                class="files-link"
+                @click.prevent="scrollToFilesSection"
+              >
                 <strong>{{ formatNumber(datasetFiles) }}</strong> Files
-              </template>
+              </a>
 
               <template v-else>
                 No Files
@@ -567,6 +579,15 @@ const isRehydrationModalVisible = ref(false)
 
 <style lang="scss" scoped>
 @use '@/assets/scss/variables';
+
+.files-link {
+  color: $es-primary-color;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
 
 .header-image-section {
   display: flex;

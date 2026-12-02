@@ -390,6 +390,12 @@ function openRehydrationModal() {
       font-weight: 500;
       line-height: 24px;
       margin-top: 5px;
+
+      // Keep its navy on hover now that BfButton's default hover is teal
+      &:not([disabled]):hover,
+      &:not([disabled]):focus {
+        background-color: variables.$purple_3;
+      }
     }
   }
 
