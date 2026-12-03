@@ -40,9 +40,12 @@ const { data: dataUseAgreement } = await useFetch(agreementUrl, {
 });
 
 // ---- README ----
-const { data: markDown } = await useFetch(dsDetails?.value?.readme, {
-  headers: { "Content-type": "text" },
-});
+// Follows the version being viewed; nothing to fetch without a readme
+const readmeUrl = computed(() => dsDetails.value?.readme);
+const { data: markDown } = await useAsyncData(
+  () => `dataset-readme-${readmeUrl.value ?? "none"}`,
+  () => (readmeUrl.value ? $fetch(readmeUrl.value, { responseType: "text" }) : Promise.resolve(""))
+);
 
 // ---- Tags ----
 const tagsUrl = computed(() => {

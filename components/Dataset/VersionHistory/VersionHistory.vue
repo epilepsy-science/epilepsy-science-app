@@ -13,10 +13,6 @@ const props = defineProps({
     default: 0
   },
 
-  latestVersion: {
-    type: Number,
-    default: 0
-  },
   versions: {
     type: Array,
     default: () => []
@@ -35,8 +31,7 @@ function closeDialog() {
   <div>
     <client-only>
     <el-dialog
-      :modelValue="visible"
-      @update:modelValue="visible = $event"
+      :model-value="visible"
       :show-close="false"
       class="version-history-dialog"
       width="772px"
@@ -73,7 +68,7 @@ function closeDialog() {
                 datasetId
               }
             }"
-              @click.native="$emit('update:visible', false)"
+              @click="closeDialog"
             >
               Version {{ version.version }}
             </nuxt-link>

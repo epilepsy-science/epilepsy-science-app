@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {marked} from 'marked'
 import { compose, head, prop, propOr, last, groupBy } from 'ramda'
-import {computed, watch} from "vue";
+import {computed} from "vue";
 import {referenceTypeOptions} from "~/utils/constants.js";
 import { getLicenseLink, getLicenseAbbr } from '~/utils/license-util.js'
 
@@ -141,12 +141,6 @@ const DOIlink = computed(() => {
   return doi ? `https://doi.org/${doi}` : ''
 })
 
-watch(DOIlink, (val) => {
-  if (val) {
-    handleCitationChanged('apa')
-  }
-})
-
 /**
  * Compute latest version of the dataset
  * @returns {Number}
@@ -226,53 +220,20 @@ const licenseLink = computed(() => {
 
 // ---- CITATION ----
 
-const doi = propOr('', 'doi', props.datasetDetails)
+// Follows the version being viewed: a new DOI or citation style refetches.
+// Citation styles: https://github.com/citation-style-language/styles
+const citationDoi = computed(() => propOr('', 'doi', props.datasetDetails))
 const citationType = ref("apa")
-const citationUrl = computed(() => {return `https://citation.doi.org/format?doi=${doi}&style=${citationType.value}&lang=en-US`})
-const { data:citationText, error:doiError } = await useLazyFetch(citationUrl,
-  {onResponseError({ response }) {
-      console.log(response)
-    },
-    watch: [citationType]
-  })
+const citationUrl = computed(() => `https://citation.doi.org/format?doi=${citationDoi.value}&style=${citationType.value}&lang=en-US`)
+const {
+  data: citationText,
+  error: citationError,
+  status: citationStatus,
+  refresh: refreshCitation,
+} = await useLazyFetch(citationUrl, { responseType: 'text' })
 
-
-
-const citationLoading = ref(false)
-const hasCitationError = ref(false)
-const activeCitation = ref('')
-// const citationText = ref('')
-/**
- * gets bibliography based on citation type for current DOI
- * @param {String} citationType
- */
-// function handleCitationChanged(citationType) {
-//   citationLoading.value = true
-//   hasCitationError.value = false
-//   activeCitation.value = citationType
-//
-//   // find all citation types at https://github.com/citation-style-language/styles
-//   const doi = propOr('', 'doi', props.datasetDetails)
-//   const url = `https://citation.doi.org/format?doi=${doi}&style=${citationType}&lang=en-US`
-//   return fetch(url)
-//     .then((response) => {
-//       if (response.status !== 200) {
-//         throw Error
-//       }
-//       return response.text()
-//
-//     })
-//     .then((text) => {
-//       citationText.value = text
-//
-//     })
-//     .catch(() => {
-//       hasCitationError.value = true
-//     })
-//     .finally(() => {
-//       citationLoading.value = false
-//     })
-// }
+const citationLoading = computed(() => citationStatus.value === 'pending')
+const hasCitationError = computed(() => Boolean(citationError.value))
 
 function referenceHeading(referenceType) {
   return referenceTypeOptions[referenceType] || 'References'
@@ -521,7 +482,7 @@ function onClickCopy() {
                 Sorry, an error has occurred.
                 <a
                   href="#"
-                  @click.prevent="handleCitationChanged(activeCitation)"
+                  @click.prevent="refreshCitation()"
                 >
                   Try again
                 </a>
@@ -540,7 +501,7 @@ function onClickCopy() {
               Formatted as:
               <button
                 title="Format citation apa"
-                :class="{ active: activeCitation === 'apa' }"
+                :class="{ active: citationType === 'apa' }"
                 @click="citationType='apa'"
               >
                 APA
@@ -548,9 +509,7 @@ function onClickCopy() {
               |
               <button
                 title="Format citation chicago"
-                :class="{
-// <!--                  active: activeCitation === 'chicago-note-bibliography'-->
-                }"
+                :class="{ active: citationType === 'chicago-note-bibliography' }"
                 @click="citationType='chicago-note-bibliography'"
               >
                 Chicago
@@ -558,7 +517,7 @@ function onClickCopy() {
               |
               <button
                 title="Format citation ieee"
-                :class="{ active: activeCitation === 'ieee' }"
+                :class="{ active: citationType === 'ieee' }"
                 @click="citationType='ieee'"
               >
                 IEEE

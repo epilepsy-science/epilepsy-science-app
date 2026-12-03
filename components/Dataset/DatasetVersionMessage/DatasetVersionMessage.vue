@@ -49,9 +49,9 @@ const embargoedReleaseDate = computed(()=> {
       {{ messageCopy }} version {{ currentVersion }} of this dataset. A
       <nuxt-link
         :to="{
-          name: 'datasets-id',
+          name: 'datasets-datasetId',
           params: {
-            id: datasetDetails.id
+            datasetId: datasetDetails.id
           }
         }"
       >
