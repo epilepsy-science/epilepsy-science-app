@@ -100,3 +100,34 @@ div.el-popper.el-popover {
   background: $es-primary-color-light;
   border: 1px solid $es-primary-color;
 }
+
+// Pop-up messages (ElMessage): white cards with a coloured left edge, like the
+// site's notices. Element Plus mounts them on <body>, outside #epilepsy-science-app.
+body .el-message {
+    --el-message-bg-color: #fff;
+    --el-message-border-color: #{$es-border};
+    --el-message-text-color: #{$text-color};
+    --es-message-accent: #{$es-teal};
+    padding: 12px 16px;
+    border-left: 4px solid var(--es-message-accent);
+    border-radius: $es-radius-sm;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+
+    .el-message__icon {
+        color: var(--es-message-accent);
+    }
+
+    .el-message__content {
+        font-size: 0.9rem;
+        font-weight: 500;
+        line-height: 1.4;
+    }
+
+    &.el-message--warning {
+        --es-message-accent: #{$warning};
+    }
+
+    &.el-message--error {
+        --es-message-accent: #{$danger};
+    }
+}

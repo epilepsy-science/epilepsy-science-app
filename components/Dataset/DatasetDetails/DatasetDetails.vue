@@ -258,14 +258,6 @@ function referenceHeading(referenceType) {
 }
 
 
-const showCopySuccess = ref(false)
-/**
- * Confirms that url of dataset was copied successfully
- * and sets boolean to true
- */
-function onCopySuccess() {
-  showCopySuccess.value = true
-}
 
 
 const isDataUseAgreementSignDialogVisible = ref(false)
@@ -292,7 +284,7 @@ function downloadAgreement() {
 async function onClickCopy() {
   try {
     await navigator.clipboard.writeText(siteUrl.value)
-    showCopySuccess.value = true
+    ElMessage({ message: 'Copied to clipboard', type: 'success' })
   } catch {
     ElMessage({ message: 'Unable to copy the link. Please copy it from the address bar.', type: 'error' })
   }
@@ -485,11 +477,6 @@ async function onClickCopy() {
                   :width="18"
                 />
               </button>
-              <transition name="fade" @after-enter="showCopySuccess = false">
-                <span v-if="showCopySuccess" class="copy-success-notification">
-                  Copied URL to clipboard
-                </span>
-              </transition>
             </div>
           </div>
         </div>
@@ -774,14 +761,6 @@ async function onClickCopy() {
   margin: 40px 0 0;
 }
 
-.copy-success-notification {
-  color: #fff;
-  margin-left: 5px;
-}
-
-.fade-leave-active { transition: opacity 0.5s ease-out 2s; }
-.fade-enter { opacity: 1; }
-.fade-leave-to { opacity: 0; }
 
 /* "About" panel: full width below content on narrow screens, sticky sidebar when wide */
 .dataset-info {
