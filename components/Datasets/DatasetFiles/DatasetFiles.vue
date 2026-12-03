@@ -409,8 +409,9 @@ function getRouteParams(data) {
           </div>
         </template>
       </el-table-column>
-      <el-table-column :formatter="formatType" label="Type" width="180" />
-      <el-table-column :formatter="formatStorage" prop="size" label="Size" width="140" align="right" header-align="right" />
+      <!-- Type and Size stay narrow so long file names get the room -->
+      <el-table-column :formatter="formatType" label="Type" width="118" class-name="compact-column" show-overflow-tooltip />
+      <el-table-column :formatter="formatStorage" prop="size" label="Size" width="88" class-name="compact-column" />
 
       <template #empty>
         <div class="empty-table">
@@ -593,6 +594,11 @@ function getRouteParams(data) {
     }
   }
 
+  // Type and Size: right padding only, so the space goes to File Name
+  :deep(.compact-column .cell) {
+    padding-left: 0;
+  }
+
   :deep(.el-table .el-table__body-wrapper .el-table__body) {
     width: auto !important;
     min-width: 0;
@@ -610,6 +616,7 @@ function getRouteParams(data) {
       display: flex;
 
       img {
+        flex-shrink: 0;
         height: 20px;
         width: 20px;
         margin: 2px 5px 0 0;
@@ -617,6 +624,9 @@ function getRouteParams(data) {
 
       .name {
         margin-top: 0;
+        min-width: 0;
+        // Long names without spaces (sub-01_ses-02_...) wrap instead of overflowing
+        overflow-wrap: anywhere;
       }
     }
   }
