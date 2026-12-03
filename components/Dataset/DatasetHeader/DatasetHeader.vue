@@ -734,8 +734,11 @@ const isRehydrationModalVisible = ref(false)
 
 .dataset-corresponding-contributor {
   display: inline-flex;
-  flex-direction: row;
-  p { margin-right: 3px; }
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 24px;
+  p { margin: 0; }
 }
 
 .dataset-updated-date {
