@@ -10,7 +10,7 @@
       </p>
       <div class="hero-actions">
         <NuxtLink to="/projects" class="btn primary">Browse projects</NuxtLink>
-        <NuxtLink to="/data?type=dataset" class="btn secondary">Search all datasets</NuxtLink>
+        <NuxtLink to="/data" class="btn secondary">Search all datasets</NuxtLink>
         <NuxtLink to="/notebooks/new" class="btn secondary">Open a notebook</NuxtLink>
         <NuxtLink to="/dataset-proposal" class="btn secondary">Propose a dataset</NuxtLink>
       </div>

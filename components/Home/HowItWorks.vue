@@ -48,7 +48,7 @@ const steps = [
     icon: Download,
     title: 'Download for research',
     text: 'Every dataset has a DOI and version history. Download files directly or pull them programmatically through the Pennsieve API.',
-    to: '/data?type=dataset',
+    to: '/data',
     linkText: 'Find a dataset',
   },
   {

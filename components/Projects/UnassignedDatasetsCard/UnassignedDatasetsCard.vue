@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink to="/data?type=dataset&scope=individual" class="project-card unassigned-card" :class="`layout-${layout}`">
+  <NuxtLink to="/data?scope=individual" class="project-card unassigned-card" :class="`layout-${layout}`">
     <div class="project-top">
       <div class="project-thumb">
         <el-icon :size="30"><Files /></el-icon>

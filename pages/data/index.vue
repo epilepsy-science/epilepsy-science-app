@@ -1,7 +1,7 @@
 <template>
 
   <Head>
-    <Title>{{ searchType.label }}</Title>
+    <Title>{{ title }}</Title>
     <Meta name="og:title" hid="og:title" :content="title" />
     <Meta name="twitter:title" :content="title" />
     <Meta name="description" hid="description" :content="`Browse ${title}`" />
@@ -87,34 +87,12 @@
 </template>
 
 <script>
-import {
-  compose,
-  defaultTo,
-  head,
-  mergeLeft,
-  pathOr,
-  propOr
-} from 'ramda'
+import { mergeLeft, propOr } from 'ramda'
 import SearchControlsContentful from '@/components/SearchControlsContentful/SearchControlsContentful.vue'
 import DatasetFacetMenu from '@/components/FacetMenu/DatasetFacetMenu.vue'
 import { facetPropPathMapping, getAlgoliaFacets } from '../../utils/algolia'
 import { HIGHLIGHT_HTML_TAG } from '../../utils/utils'
 import { markRaw } from 'vue'
-
-const searchTypes = [
-  {
-    label: 'Datasets',
-    type: 'dataset',
-  },
-  {
-    label: 'Anatomical Models',
-    type: 'model',
-  },
-  {
-    label: 'Computational Models',
-    type: 'simulation',
-  }
-]
 
 export default {
   name: 'DataPage',
@@ -137,10 +115,7 @@ export default {
     ]))
     const algoliaIndex = await $algoliaClient.initIndex(config.public.ALGOLIA_INDEX)
 
-    const searchType = searchTypes.find(searchType => {
-      return searchType.type == route.query.type
-    })
-    const title = propOr('', 'label', searchType)
+    const title = 'Datasets'
 
     // ?scope=individual hides datasets that belong to a project collection
     const projectExcludeFilter = ref('')
@@ -173,24 +148,6 @@ export default {
       searchFailed: false,
       isSearchMapVisible: false,
       latestSearchTerm: '',
-      searchTypes: searchTypes,
-      breadcrumb: [
-        {
-          to: {
-            name: 'index'
-          },
-          label: 'Home'
-        },
-        {
-          to: {
-            name: 'data',
-            query: {
-              type: 'dataset'
-            }
-          },
-          label: 'Data & Models'
-        },
-      ],
       titleColumnWidth: 300,
       windowWidth: '',
       DatasetCard: null
@@ -198,38 +155,12 @@ export default {
   },
 
   computed: {
-    searchType: function () {
-      const searchTypeQuery = pathOr('', ['query', 'type'], this.$route)
-      const searchType = this.searchTypes.find(searchType => {
-        return searchType.type == searchTypeQuery
-      })
-
-      return defaultTo(head(this.searchTypes), searchType)
-    },
-
     tableData: function () {
       return propOr([], 'items', this.searchData)
     },
 
-    searchResultsComponent: function () {
-      return defaultTo('', searchResultsComponents[this.$route.query.type])
-    },
-
     curSearchPage: function () {
       return this.searchData.skip / this.searchData.limit + 1
-    },
-
-    searchHeading: function () {
-      const query = pathOr('', ['query', 'search'], this.$route)
-
-      const searchType = this.searchTypes.find(searchType => {
-        return searchType.type == this.$route.query.type
-      })
-      const searchTypeLabel = propOr('', 'label', searchType)
-
-      let searchHeading = `${this.searchData.total} ${searchTypeLabel}`
-
-      return query === '' ? searchHeading : `${searchHeading} for “${query}”`
     },
 
     search: function () {
@@ -242,20 +173,6 @@ export default {
   },
 
   watch: {
-    '$route.query.type': function (val) {
-      if (!this.$route.query.type) {
-        return
-      } else {
-        this.searchData = {
-          limit: 10,
-          skip: 0,
-          items: [],
-          total: 0
-        }
-        this.fetchResults()
-      }
-    },
-
     '$route.query.scope': function () {
       this.loadScopeFilter().then(() => this.fetchResults())
     },
@@ -274,18 +191,12 @@ export default {
   mounted: async function () {
     const module = await import('pennsieve-ui-library');
     this.DatasetCard = markRaw(module.DatasetCard);
-    if (!this.$route.query.type) {
-      const firstTabType = compose(propOr('', 'type'), head)(searchTypes)
-      this.$router.replace({ query: { type: firstTabType } })
-    } else {
-      const queryParams = {
-        skip: Number(this.$route.query.skip || this.searchData.skip),
-        limit: Number(this.$route.query.limit || this.searchData.limit),
-        search: this.$route.query.search || ''
-      }
-
-      this.searchData = { ...this.searchData, ...queryParams }
+    const queryParams = {
+      skip: Number(this.$route.query.skip || this.searchData.skip),
+      limit: Number(this.$route.query.limit || this.searchData.limit),
+      search: this.$route.query.search || ''
     }
+    this.searchData = { ...this.searchData, ...queryParams }
     if (window.innerWidth <= 768) this.titleColumnWidth = 150
     window.onresize = () => this.onResize(window.innerWidth)
     getAlgoliaFacets(this.algoliaIndex, facetPropPathMapping)
@@ -318,8 +229,6 @@ export default {
       this.isLoadingSearch = true
       this.searchFailed = false
       const query = this.$route.query.search
-
-      const searchType = pathOr('dataset', ['query', 'type'], this.$route)
 
       /* First we need to find only those facets that are relevant to the search query.
        * If we attempt to do this in the same search as below than the response facets

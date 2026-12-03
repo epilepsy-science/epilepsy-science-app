@@ -64,7 +64,7 @@
 
             <div v-else class="no-datasets">
               <p>No datasets have been published for this project yet.</p>
-              <NuxtLink to="/data?type=dataset" class="no-datasets-link">Browse all datasets →</NuxtLink>
+              <NuxtLink to="/data" class="no-datasets-link">Browse all datasets →</NuxtLink>
             </div>
           </section>
         </div>

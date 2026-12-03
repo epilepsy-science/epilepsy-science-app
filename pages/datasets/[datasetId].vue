@@ -55,7 +55,7 @@ const { data: tags } = await useFetch(tagsUrl, {});
 
 useBreadcrumb(computed(() => [
   { label: "Data", to: "/projects" },
-  { label: "All datasets", to: "/data?type=dataset" },
+  { label: "All datasets", to: "/data" },
   { label: dsDetails.value?.name || "Dataset" },
 ]));
 

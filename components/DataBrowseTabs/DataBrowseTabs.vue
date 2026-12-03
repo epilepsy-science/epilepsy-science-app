@@ -3,7 +3,7 @@
     <NuxtLink to="/projects" class="browse-tab" :class="{ active: active === 'projects' }">
       By Project
     </NuxtLink>
-    <NuxtLink to="/data?type=dataset" class="browse-tab" :class="{ active: active === 'all' }">
+    <NuxtLink to="/data" class="browse-tab" :class="{ active: active === 'all' }">
       All Datasets
     </NuxtLink>
   </nav>
