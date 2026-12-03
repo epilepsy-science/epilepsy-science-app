@@ -249,7 +249,7 @@ export default {
           const facetFilters = this.$refs.datasetFacetMenu?.getFilters() || ''
           const filters = [facetFilters, this.projectExcludeFilter]
             .filter(Boolean)
-            .map(f => `(${f})`)
+            // Algolia only allows (X OR Y) AND Z, so these top-level AND chains must not be re-wrapped in parentheses
             .join(' AND ')
 
           this.algoliaIndex
