@@ -1,6 +1,6 @@
 <template>
   <div class="tags-container">
-    <span class="flex mb-8">
+    <span class="flex">
       Filters applied
       <el-popover
           title="How do filters work?"
@@ -101,12 +101,15 @@ export default {
   hr {
     padding-top: 0;
     padding-bottom: 0;
-    margin-bottom: 0.5rem;
+    margin: 0 0 12px;
     border: none;
     border-bottom: 1px solid $es-border;
   }
   .flex {
     display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 12px;
     .el-link {
       margin-left: auto;
     }

@@ -1,6 +1,6 @@
 <template>
   <div class="white-background">
-    <div class="facet-heading px-12 py-4">
+    <div class="facet-heading">
       Refine results
     </div>
     <hr />
@@ -57,6 +57,7 @@ export default {
 }
 
 .facet-heading {
+  padding: 12px;
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 1px;
