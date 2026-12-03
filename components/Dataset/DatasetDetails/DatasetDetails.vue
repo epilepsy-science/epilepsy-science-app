@@ -3,7 +3,7 @@ import {marked} from 'marked'
 import { compose, head, prop, propOr, last, groupBy } from 'ramda'
 import {computed} from "vue";
 import { ElMessage } from 'element-plus'
-import { Check, CopyDocument } from '@element-plus/icons-vue'
+import { CopyDocument } from '@element-plus/icons-vue'
 import {referenceTypeOptions} from "~/utils/constants.js";
 import { getLicenseLink, getLicenseAbbr } from '~/utils/license-util.js'
 
@@ -238,7 +238,6 @@ const citationLoading = computed(() => citationStatus.value === 'pending')
 const hasCitationError = computed(() => Boolean(citationError.value))
 
 // The citation comes back as HTML; copy just its text
-const isCitationCopied = ref(false)
 async function copyCitation() {
   const citationPlainText = new DOMParser()
     .parseFromString(String(citationText.value ?? ''), 'text/html')
@@ -246,8 +245,7 @@ async function copyCitation() {
   if (!citationPlainText) return
   try {
     await navigator.clipboard.writeText(citationPlainText)
-    isCitationCopied.value = true
-    setTimeout(() => { isCitationCopied.value = false }, 2000)
+    ElMessage({ message: 'Copied to clipboard', type: 'success' })
   } catch {
     ElMessage({ message: 'Unable to copy the citation. Please select and copy it instead.', type: 'error' })
   }
@@ -483,9 +481,20 @@ async function onClickCopy() {
 
         <div class="row">
           <div class="col-xs-12">
-            <h3>
-              Cite this dataset
-            </h3>
+            <div class="citation-heading">
+              <h3>
+                Cite this dataset
+              </h3>
+              <button
+                v-if="!citationLoading && !hasCitationError && citationText"
+                class="copy-citation"
+                title="Copy citation to clipboard"
+                @click="copyCitation"
+              >
+                <el-icon :size="14"><CopyDocument /></el-icon>
+                Copy
+              </button>
+            </div>
             <div v-if="hasCitationError" class="info-citation">
               <p class="mb-0">
                 Sorry, an error has occurred.
@@ -504,21 +513,8 @@ async function onClickCopy() {
               v-loading="citationLoading"
               class="info-citation"
               aria-live="polite"
-            >
-              <div class="citation-text" v-html="citationText" />
-              <button
-                v-if="!citationLoading && citationText"
-                class="copy-citation"
-                title="Copy citation to clipboard"
-                @click="copyCitation"
-              >
-                <el-icon :size="12">
-                  <Check v-if="isCitationCopied" />
-                  <CopyDocument v-else />
-                </el-icon>
-                {{ isCitationCopied ? 'Copied' : 'Copy' }}
-              </button>
-            </div>
+              v-html="citationText"
+            />
             <div class="info-citation-links mb-24">
               Formatted as:
               <button
@@ -910,30 +906,34 @@ async function onClickCopy() {
   line-height: 1.55;
   margin-bottom: 8px;
   word-break: break-word;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
+}
 
-  .citation-text {
-    flex: 1;
-    min-width: 0;
+// Heading on the left, a plain "Copy" link on the right
+.citation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+
+  h3 {
+    margin: 0;
   }
 
   .copy-citation {
     display: inline-flex;
-    flex-shrink: 0;
     align-items: center;
     gap: 4px;
-    padding: 2px 8px;
+    padding: 0;
     background: none;
-    border: 1px solid $es-border;
-    border-radius: $es-radius-sm;
+    border: 0;
     color: $es-primary;
-    font-size: 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
     cursor: pointer;
 
     &:hover {
-      border-color: $es-primary;
+      text-decoration: underline;
     }
   }
 }
