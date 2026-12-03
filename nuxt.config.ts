@@ -207,6 +207,11 @@ export default defineNuxtConfig({
       proposal_repository_node_id:
         process.env.PENNSIEVE_PROPOSAL_REPOSITORY_NODE_ID || "N:organization:f921dd34-f0f3-417a-bbe6-23f71020146f",
       deploy_env: process.env.DEPLOY_ENV || "prod",
+      // Google Analytics 4 (plugins/gtag.client.js). Production's property by
+      // default; other environments set their own or load none.
+      ga_measurement_id:
+        process.env.GA_MEASUREMENT_ID ??
+        ((process.env.DEPLOY_ENV || "prod") === "prod" ? "G-3GNVTV9JKL" : ""),
       orthogonal_viewer_url:
         process.env.PENNSIEVE_ORTHOGONAL_VIEWER_URL ||
         "https://orthogonal-viewer.pennsieve.io",
