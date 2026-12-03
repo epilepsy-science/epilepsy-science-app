@@ -173,7 +173,7 @@ useHead({
       innerHTML: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "WebSite",
-        url: `${runtimeConfig.public.siteUrl}`,
+        url: runtimeConfig.public.ROOT_URL,
         name: "Pennsieve Discover",
       }),
     },

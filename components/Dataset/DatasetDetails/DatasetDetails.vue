@@ -51,7 +51,7 @@ const props = defineProps({
  * @returns {String}
  */
 const siteUrl = computed(() => {
-  let ShareUrl = runtimeConfig.public.siteUrl
+  let ShareUrl = runtimeConfig.public.ROOT_URL
   ShareUrl += '/datasets/'
   const ShareID = propOr(0, 'id', props.datasetDetails)
   const ShareVersion = prop('version', props.datasetDetails)
@@ -289,9 +289,13 @@ function downloadAgreement() {
   }
 }
 
-function onClickCopy() {
-  navigator.clipboard.writeText(siteUrl.value)
-  showCopySuccess.value = true
+async function onClickCopy() {
+  try {
+    await navigator.clipboard.writeText(siteUrl.value)
+    showCopySuccess.value = true
+  } catch {
+    ElMessage({ message: 'Unable to copy the link. Please copy it from the address bar.', type: 'error' })
+  }
 }
 
 
