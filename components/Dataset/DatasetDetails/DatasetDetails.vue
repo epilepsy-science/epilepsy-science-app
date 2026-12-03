@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import {marked} from 'marked'
 import { compose, head, prop, propOr, last, groupBy } from 'ramda'
-import {computed, watch} from "vue";
+import {computed} from "vue";
+import { ElMessage } from 'element-plus'
+import { Check, CopyDocument } from '@element-plus/icons-vue'
 import {referenceTypeOptions} from "~/utils/constants.js";
 import { getLicenseLink, getLicenseAbbr } from '~/utils/license-util.js'
 
@@ -49,7 +51,7 @@ const props = defineProps({
  * @returns {String}
  */
 const siteUrl = computed(() => {
-  let ShareUrl = runtimeConfig.public.siteUrl
+  let ShareUrl = runtimeConfig.public.ROOT_URL
   ShareUrl += '/datasets/'
   const ShareID = propOr(0, 'id', props.datasetDetails)
   const ShareVersion = prop('version', props.datasetDetails)
@@ -141,12 +143,6 @@ const DOIlink = computed(() => {
   return doi ? `https://doi.org/${doi}` : ''
 })
 
-watch(DOIlink, (val) => {
-  if (val) {
-    handleCitationChanged('apa')
-  }
-})
-
 /**
  * Compute latest version of the dataset
  * @returns {Number}
@@ -226,67 +222,42 @@ const licenseLink = computed(() => {
 
 // ---- CITATION ----
 
-const doi = propOr('', 'doi', props.datasetDetails)
+// Follows the version being viewed: a new DOI or citation style refetches.
+// Citation styles: https://github.com/citation-style-language/styles
+const citationDoi = computed(() => propOr('', 'doi', props.datasetDetails))
 const citationType = ref("apa")
-const citationUrl = computed(() => {return `https://citation.doi.org/format?doi=${doi}&style=${citationType.value}&lang=en-US`})
-const { data:citationText, error:doiError } = await useLazyFetch(citationUrl,
-  {onResponseError({ response }) {
-      console.log(response)
-    },
-    watch: [citationType]
-  })
+const citationUrl = computed(() => `https://citation.doi.org/format?doi=${citationDoi.value}&style=${citationType.value}&lang=en-US`)
+const {
+  data: citationText,
+  error: citationError,
+  status: citationStatus,
+  refresh: refreshCitation,
+} = await useLazyFetch(citationUrl, { responseType: 'text' })
 
+const citationLoading = computed(() => citationStatus.value === 'pending')
+const hasCitationError = computed(() => Boolean(citationError.value))
 
-
-const citationLoading = ref(false)
-const hasCitationError = ref(false)
-const activeCitation = ref('')
-// const citationText = ref('')
-/**
- * gets bibliography based on citation type for current DOI
- * @param {String} citationType
- */
-// function handleCitationChanged(citationType) {
-//   citationLoading.value = true
-//   hasCitationError.value = false
-//   activeCitation.value = citationType
-//
-//   // find all citation types at https://github.com/citation-style-language/styles
-//   const doi = propOr('', 'doi', props.datasetDetails)
-//   const url = `https://citation.doi.org/format?doi=${doi}&style=${citationType}&lang=en-US`
-//   return fetch(url)
-//     .then((response) => {
-//       if (response.status !== 200) {
-//         throw Error
-//       }
-//       return response.text()
-//
-//     })
-//     .then((text) => {
-//       citationText.value = text
-//
-//     })
-//     .catch(() => {
-//       hasCitationError.value = true
-//     })
-//     .finally(() => {
-//       citationLoading.value = false
-//     })
-// }
+// The citation comes back as HTML; copy just its text
+const isCitationCopied = ref(false)
+async function copyCitation() {
+  const citationPlainText = new DOMParser()
+    .parseFromString(String(citationText.value ?? ''), 'text/html')
+    .body.textContent?.trim()
+  if (!citationPlainText) return
+  try {
+    await navigator.clipboard.writeText(citationPlainText)
+    isCitationCopied.value = true
+    setTimeout(() => { isCitationCopied.value = false }, 2000)
+  } catch {
+    ElMessage({ message: 'Unable to copy the citation. Please select and copy it instead.', type: 'error' })
+  }
+}
 
 function referenceHeading(referenceType) {
   return referenceTypeOptions[referenceType] || 'References'
 }
 
 
-const showCopySuccess = ref(false)
-/**
- * Confirms that url of dataset was copied successfully
- * and sets boolean to true
- */
-function onCopySuccess() {
-  showCopySuccess.value = true
-}
 
 
 const isDataUseAgreementSignDialogVisible = ref(false)
@@ -310,9 +281,13 @@ function downloadAgreement() {
   }
 }
 
-function onClickCopy() {
-  navigator.clipboard.writeText(siteUrl.value)
-  showCopySuccess.value = true
+async function onClickCopy() {
+  try {
+    await navigator.clipboard.writeText(siteUrl.value)
+    ElMessage({ message: 'Copied to clipboard', type: 'success' })
+  } catch {
+    ElMessage({ message: 'Unable to copy the link. Please copy it from the address bar.', type: 'error' })
+  }
 }
 
 
@@ -502,11 +477,6 @@ function onClickCopy() {
                   :width="18"
                 />
               </button>
-              <transition name="fade" @after-enter="showCopySuccess = false">
-                <span v-if="showCopySuccess" class="copy-success-notification">
-                  Copied URL to clipboard
-                </span>
-              </transition>
             </div>
           </div>
         </div>
@@ -521,7 +491,7 @@ function onClickCopy() {
                 Sorry, an error has occurred.
                 <a
                   href="#"
-                  @click.prevent="handleCitationChanged(activeCitation)"
+                  @click.prevent="refreshCitation()"
                 >
                   Try again
                 </a>
@@ -534,13 +504,26 @@ function onClickCopy() {
               v-loading="citationLoading"
               class="info-citation"
               aria-live="polite"
-              v-html="citationText"
-            />
+            >
+              <div class="citation-text" v-html="citationText" />
+              <button
+                v-if="!citationLoading && citationText"
+                class="copy-citation"
+                title="Copy citation to clipboard"
+                @click="copyCitation"
+              >
+                <el-icon :size="12">
+                  <Check v-if="isCitationCopied" />
+                  <CopyDocument v-else />
+                </el-icon>
+                {{ isCitationCopied ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
             <div class="info-citation-links mb-24">
               Formatted as:
               <button
                 title="Format citation apa"
-                :class="{ active: activeCitation === 'apa' }"
+                :class="{ active: citationType === 'apa' }"
                 @click="citationType='apa'"
               >
                 APA
@@ -548,9 +531,7 @@ function onClickCopy() {
               |
               <button
                 title="Format citation chicago"
-                :class="{
-// <!--                  active: activeCitation === 'chicago-note-bibliography'-->
-                }"
+                :class="{ active: citationType === 'chicago-note-bibliography' }"
                 @click="citationType='chicago-note-bibliography'"
               >
                 Chicago
@@ -558,7 +539,7 @@ function onClickCopy() {
               |
               <button
                 title="Format citation ieee"
-                :class="{ active: activeCitation === 'ieee' }"
+                :class="{ active: citationType === 'ieee' }"
                 @click="citationType='ieee'"
               >
                 IEEE
@@ -780,14 +761,6 @@ function onClickCopy() {
   margin: 40px 0 0;
 }
 
-.copy-success-notification {
-  color: #fff;
-  margin-left: 5px;
-}
-
-.fade-leave-active { transition: opacity 0.5s ease-out 2s; }
-.fade-enter { opacity: 1; }
-.fade-leave-to { opacity: 0; }
 
 /* "About" panel: full width below content on narrow screens, sticky sidebar when wide */
 .dataset-info {
@@ -937,6 +910,32 @@ function onClickCopy() {
   line-height: 1.55;
   margin-bottom: 8px;
   word-break: break-word;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  .citation-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .copy-citation {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    background: none;
+    border: 1px solid $es-border;
+    border-radius: $es-radius-sm;
+    color: $es-primary;
+    font-size: 0.75rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: $es-primary;
+    }
+  }
 }
 
 .info-citation-links {
@@ -966,6 +965,7 @@ function onClickCopy() {
       font-weight: 600;
     }
   }
+
 }
 
 .sponsor-card {

@@ -51,8 +51,8 @@ describe('DatasetHeader.vue', () => {
     expect(cmp.vm.datasetId).toEqual(datasetDetails.id)
   })
 
-  it('latestVersion()', () => {
-    expect(cmp.vm.latestVersion).toEqual(datasetDetails.version)
+  it('currentVersion()', () => {
+    expect(cmp.vm.currentVersion).toEqual(datasetDetails.version)
   })
 
   it('datasetTitle()', () => {

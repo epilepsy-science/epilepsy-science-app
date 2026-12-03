@@ -125,14 +125,14 @@ watch(datasetId, checkOpenData)
 const notebookQuery = computed(() =>
   inOpenData.value
     ? { dataset: datasetId.value }
-    : { publicDataset: datasetId.value, version: latestVersion.value }
+    : { publicDataset: datasetId.value, version: currentVersion.value }
 )
 
 /**
- * Gets latest version number of dataset
+ * Version number of the dataset being viewed
  * @returns {Number}
  */
-const latestVersion = computed(() => {
+const currentVersion = computed(() => {
   return propOr(1, 'version', props.datasetDetails)
 })
 
@@ -149,7 +149,7 @@ const revision = computed(() => {
  * @returns {String}
  */
 const versionRevisionText = computed(() => {
-  const versionText = `Version ${latestVersion.value}`
+  const versionText = `Version ${currentVersion.value}`
   const revisionText = revision.value ? `, Revision ${revision.value}` : ''
   return versionText + revisionText
 })
@@ -595,8 +595,7 @@ const isRehydrationModalVisible = ref(false)
 
     <version-history
       v-model:visible="isVersionModalVisible"
-      :dataset-id="props.datasetId"
-      :latest-version="props.latestVersion"
+      :dataset-id="datasetId"
       :versions="props.versions"
       @close-version-dialog="closeVersionModal"
     />
@@ -735,8 +734,11 @@ const isRehydrationModalVisible = ref(false)
 
 .dataset-corresponding-contributor {
   display: inline-flex;
-  flex-direction: row;
-  p { margin-right: 3px; }
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 24px;
+  p { margin: 0; }
 }
 
 .dataset-updated-date {
