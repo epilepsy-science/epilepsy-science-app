@@ -2,6 +2,8 @@
 import {marked} from 'marked'
 import { compose, head, prop, propOr, last, groupBy } from 'ramda'
 import {computed} from "vue";
+import { ElMessage } from 'element-plus'
+import { Check, CopyDocument } from '@element-plus/icons-vue'
 import {referenceTypeOptions} from "~/utils/constants.js";
 import { getLicenseLink, getLicenseAbbr } from '~/utils/license-util.js'
 
@@ -234,6 +236,22 @@ const {
 
 const citationLoading = computed(() => citationStatus.value === 'pending')
 const hasCitationError = computed(() => Boolean(citationError.value))
+
+// The citation comes back as HTML; copy just its text
+const isCitationCopied = ref(false)
+async function copyCitation() {
+  const citationPlainText = new DOMParser()
+    .parseFromString(String(citationText.value ?? ''), 'text/html')
+    .body.textContent?.trim()
+  if (!citationPlainText) return
+  try {
+    await navigator.clipboard.writeText(citationPlainText)
+    isCitationCopied.value = true
+    setTimeout(() => { isCitationCopied.value = false }, 2000)
+  } catch {
+    ElMessage({ message: 'Unable to copy the citation. Please select and copy it instead.', type: 'error' })
+  }
+}
 
 function referenceHeading(referenceType) {
   return referenceTypeOptions[referenceType] || 'References'
@@ -495,8 +513,21 @@ function onClickCopy() {
               v-loading="citationLoading"
               class="info-citation"
               aria-live="polite"
-              v-html="citationText"
-            />
+            >
+              <div class="citation-text" v-html="citationText" />
+              <button
+                v-if="!citationLoading && citationText"
+                class="copy-citation"
+                title="Copy citation to clipboard"
+                @click="copyCitation"
+              >
+                <el-icon :size="12">
+                  <Check v-if="isCitationCopied" />
+                  <CopyDocument v-else />
+                </el-icon>
+                {{ isCitationCopied ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
             <div class="info-citation-links mb-24">
               Formatted as:
               <button
@@ -896,6 +927,32 @@ function onClickCopy() {
   line-height: 1.55;
   margin-bottom: 8px;
   word-break: break-word;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  .citation-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .copy-citation {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    background: none;
+    border: 1px solid $es-border;
+    border-radius: $es-radius-sm;
+    color: $es-primary;
+    font-size: 0.75rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: $es-primary;
+    }
+  }
 }
 
 .info-citation-links {
@@ -925,6 +982,7 @@ function onClickCopy() {
       font-weight: 600;
     }
   }
+
 }
 
 .sponsor-card {
