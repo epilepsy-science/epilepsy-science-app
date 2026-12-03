@@ -1,143 +1,195 @@
 <template>
   <div class="dataset-proposal-page">
     <div class="body-wrapper">
-      <header class="page-header">
-        <h1>Propose a Dataset</h1>
-        <p class="page-intro">
-          Tell us about the dataset you would like to contribute to Epilepsy.Science.
-          Our team will review your proposal and follow up by email.
+      <section v-if="submissionResult" class="submission-result">
+        <el-icon class="submission-result-icon" :class="submissionResult">
+          <CircleCheckFilled v-if="submissionResult === 'submitted'" />
+          <WarningFilled v-else />
+        </el-icon>
+        <h1>{{ submissionResult === 'submitted' ? 'Proposal submitted' : 'Proposal saved as a draft' }}</h1>
+        <p v-if="submissionResult === 'submitted'">
+          Thank you! Our team will review your proposal and follow up by email.
+          You can follow its status, or withdraw it, from your proposals in Pennsieve.
         </p>
-        <p class="required-legend">
-          Fields marked with <span class="required-marker" aria-hidden="true">*</span> are required.
+        <p v-else>
+          Your proposal was saved to your Pennsieve account, but it could not be submitted.
+          Open it from your proposals in Pennsieve to check it and submit it there.
         </p>
-      </header>
-
-      <div class="progress-card">
-        <div class="progress-label">
-          <span>Proposal progress</span>
-          <span class="progress-count">{{ completedFieldCount }} of {{ requiredFieldKeys.length }} completed</span>
+        <div class="submission-result-actions">
+          <el-button @click="router.push('/')">Back to home</el-button>
+          <a :href="proposalsInPennsieveUrl" target="_blank" rel="noopener" class="el-button el-button--primary">
+            View my proposals in Pennsieve
+          </a>
         </div>
-        <el-progress
-          :percentage="completionPercentage"
-          :stroke-width="10"
-          :show-text="false"
-          :status="isProposalComplete ? 'success' : undefined"
-        />
-      </div>
+      </section>
 
-      <el-form
-        ref="proposalFormRef"
-        :model="proposalForm"
-        :rules="proposalFormRules"
-        label-position="top"
-        class="proposal-form"
-        @submit.prevent
-      >
-        <section class="form-section">
-          <h2 class="section-title">
-            Dataset Name <span class="required-marker">*</span>
-            <el-icon v-if="isSectionComplete(['datasetName'])" class="section-check"><CircleCheckFilled /></el-icon>
-          </h2>
-          <p class="section-description">Provide a clear, descriptive name for your dataset</p>
-          <el-form-item prop="datasetName" label="Dataset Name" class="hidden-label">
-            <el-input
-              v-model="proposalForm.datasetName"
-              placeholder="e.g: Neural Activity in Visual Cortex During Object Recognition"
-              maxlength="200"
-            />
-          </el-form-item>
-        </section>
-
-        <section class="form-section">
-          <h2 class="section-title">
-            Dataset Description <span class="required-marker">*</span>
-            <el-icon v-if="isSectionComplete(['datasetDescription'])" class="section-check"><CircleCheckFilled /></el-icon>
-          </h2>
-          <p class="section-description">
-            Provide a detailed description of your dataset including methodology, objectives, and relevance
+      <template v-else>
+        <header class="page-header">
+          <h1>Propose a Dataset</h1>
+          <p class="page-intro">
+            Tell us about the dataset you would like to contribute to Epilepsy.Science.
+            Our team will review your proposal and follow up by email.
           </p>
-          <el-form-item prop="datasetDescription" label="Dataset Description" class="hidden-label">
-            <el-input
-              v-model="proposalForm.datasetDescription"
-              type="textarea"
-              :autosize="{ minRows: 5, maxRows: 12 }"
-              placeholder="Provide a detailed description of your dataset including methodology, objectives, and relevance to the repository..."
-            />
-          </el-form-item>
-        </section>
+          <p class="required-legend">
+            Fields marked with <span class="required-marker" aria-hidden="true">*</span> are required.
+          </p>
+        </header>
 
-        <section class="form-section">
-          <h2 class="section-title">
-            Repository Requirements <span class="required-marker">*</span>
-            <el-icon v-if="isSectionComplete(repositoryQuestionKeys)" class="section-check"><CircleCheckFilled /></el-icon>
-          </h2>
-          <p class="section-description">Answer the following questions specific to Epilepsy.Science</p>
-          <el-form-item
-            v-for="question in repositoryQuestions"
-            :key="question.key"
-            :prop="question.key"
-            :label="question.label"
-            required
-          >
-            <el-input v-model="proposalForm[question.key]" placeholder="Please provide your answer..." />
-          </el-form-item>
-        </section>
-
-        <p v-if="!isProposalComplete" class="completion-note">
-          <el-icon><InfoFilled /></el-icon>
-          Complete all required fields to continue
-        </p>
-
-        <div class="form-actions">
-          <el-button @click="onCancel">Cancel</el-button>
-          <el-button :disabled="!isProposalDirty" @click="onSaveProposal">Save Proposal</el-button>
-          <el-button type="primary" :disabled="!isProposalComplete" @click="onSubmitProposal">
-            Submit Proposal
-          </el-button>
+        <div class="progress-card">
+          <div class="progress-label">
+            <span>Proposal progress</span>
+            <span class="progress-count">{{ completedFieldCount }} of {{ requiredFieldValues.length }} completed</span>
+          </div>
+          <el-progress
+            :percentage="completionPercentage"
+            :stroke-width="10"
+            :show-text="false"
+            :status="isProposalComplete ? 'success' : undefined"
+          />
         </div>
-      </el-form>
-    </div>
 
-    <SubmitProposalDialog
-      v-model="isSubmitDialogVisible"
-      :is-submitting="isSubmitting"
-      @confirm="onConfirmSubmission"
-    />
+        <el-form
+          ref="proposalFormRef"
+          :model="proposalForm"
+          :rules="proposalFormRules"
+          label-position="top"
+          class="proposal-form"
+          @submit.prevent
+        >
+          <section class="form-section">
+            <h2 class="section-title">
+              Dataset Name <span class="required-marker">*</span>
+              <el-icon v-if="isFilled(proposalForm.datasetName)" class="section-check"><CircleCheckFilled /></el-icon>
+            </h2>
+            <p class="section-description">Provide a clear, descriptive name for your dataset</p>
+            <el-form-item prop="datasetName" label="Dataset Name" class="hidden-label">
+              <el-input
+                v-model="proposalForm.datasetName"
+                placeholder="e.g: Neural Activity in Visual Cortex During Object Recognition"
+                maxlength="255"
+              />
+            </el-form-item>
+          </section>
+
+          <section class="form-section">
+            <h2 class="section-title">
+              Dataset Description <span class="required-marker">*</span>
+              <el-icon v-if="isFilled(proposalForm.datasetDescription)" class="section-check"><CircleCheckFilled /></el-icon>
+            </h2>
+            <p class="section-description">
+              Provide a detailed description of your dataset including methodology, objectives, and relevance
+            </p>
+            <el-form-item prop="datasetDescription" label="Dataset Description" class="hidden-label">
+              <el-input
+                v-model="proposalForm.datasetDescription"
+                type="textarea"
+                :autosize="{ minRows: 5, maxRows: 12 }"
+                placeholder="Provide a detailed description of your dataset including methodology, objectives, and relevance to the repository..."
+              />
+            </el-form-item>
+          </section>
+
+          <section class="form-section">
+            <h2 class="section-title">
+              Repository Requirements <span class="required-marker">*</span>
+              <el-icon v-if="repositoryQuestions.length && areQuestionsAnswered" class="section-check">
+                <CircleCheckFilled />
+              </el-icon>
+            </h2>
+            <p class="section-description">Answer the following questions specific to Epilepsy.Science</p>
+
+            <el-skeleton v-if="repositoryStatus === 'idle' || repositoryStatus === 'pending'" :rows="4" animated class="questions-state" />
+            <el-alert
+              v-else-if="repositoryError"
+              title="We couldn't load the repository questions."
+              type="error"
+              show-icon
+              :closable="false"
+              class="questions-state"
+            >
+              <el-button size="small" @click="refreshRepository()">Try again</el-button>
+            </el-alert>
+            <el-alert
+              v-else-if="!proposalRepository"
+              title="Dataset proposals aren't available right now. Please try again later."
+              type="warning"
+              show-icon
+              :closable="false"
+              class="questions-state"
+            />
+            <template v-else>
+              <el-form-item
+                v-for="question in repositoryQuestions"
+                :key="question.id"
+                :prop="`surveyAnswers.${question.id}`"
+                :label="question.question"
+                :rules="[requiredRule('This answer')]"
+              >
+                <el-input
+                  v-model="proposalForm.surveyAnswers[question.id]"
+                  type="textarea"
+                  :autosize="{ minRows: 2, maxRows: 6 }"
+                  placeholder="Please provide your answer..."
+                />
+              </el-form-item>
+            </template>
+          </section>
+
+          <p v-if="!isProposalComplete" class="completion-note">
+            <el-icon><InfoFilled /></el-icon>
+            Complete all required fields to continue
+          </p>
+
+          <div class="form-actions">
+            <el-button @click="onCancel">Cancel</el-button>
+            <el-button
+              type="primary"
+              :disabled="!isProposalComplete"
+              :loading="isSubmitting"
+              @click="onSubmitProposal"
+            >
+              Submit Proposal
+            </el-button>
+          </div>
+        </el-form>
+      </template>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { CircleCheckFilled, InfoFilled } from '@element-plus/icons-vue'
+import { CircleCheckFilled, InfoFilled, WarningFilled } from '@element-plus/icons-vue'
 import { createEmptyProposal, useDatasetProposal } from '~/composables/useDatasetProposal'
-import { IS_DATASET_PROPOSAL_ENABLED } from '~/utils/constants.js'
+import { useVisitorStore } from '~/store/visitor'
 
-type ProposalFieldKey = keyof ReturnType<typeof createEmptyProposal>
+type RepositoryQuestion = { id: number | string; question: string }
+type ProposalRepository = { organizationNodeId: string; displayName: string; questions?: RepositoryQuestion[] }
+type ProposalForm = { datasetName: string; datasetDescription: string; surveyAnswers: Record<string, string> }
 
-definePageMeta({
-  middleware: () => {
-    if (!IS_DATASET_PROPOSAL_ENABLED) return navigateTo('/', { redirectCode: 302 })
-  },
-})
+// Proposals come from a signed-in Pennsieve account
+definePageMeta({ middleware: 'visitor' })
 
 useHead({ title: 'Propose a Dataset - Epilepsy.Science' })
 
 const router = useRouter()
-const { loadDraft, saveDraft, clearDraft, submitProposal } = useDatasetProposal()
+const visitor = useVisitorStore()
+const { fetchProposalRepository, submitProposal, proposalsInPennsieveUrl } = useDatasetProposal()
 
-const repositoryQuestions: { key: ProposalFieldKey; label: string }[] = [
-  { key: 'fundingSource', label: 'What is the funding source for this dataset? (NIH, DoD, NSF, etc)' },
-  { key: 'largestFileSize', label: 'What is the approximate size of the largest individual file?' },
-  { key: 'totalDatasetSize', label: 'What is the approximate total size of the dataset?' },
-  { key: 'grantAwardNumber', label: 'What is the Grant Award Number?' },
-]
-const repositoryQuestionKeys = repositoryQuestions.map((question) => question.key)
-const requiredFieldKeys: ProposalFieldKey[] = ['datasetName', 'datasetDescription', ...repositoryQuestionKeys]
+// The questions come from the repository, so they match what the publishing
+// service checks on submit. Client only: the call needs the visitor's token.
+const {
+  data: proposalRepository,
+  status: repositoryStatus,
+  error: repositoryError,
+  refresh: refreshRepository,
+} = useAsyncData<ProposalRepository | null>('proposal-repository', fetchProposalRepository, { server: false })
+
+const repositoryQuestions = computed(() => proposalRepository.value?.questions ?? [])
 
 const proposalFormRef = ref<FormInstance>()
-const proposalForm = reactive(createEmptyProposal())
-const lastSavedSnapshot = ref(JSON.stringify(proposalForm))
+const proposalForm = reactive<ProposalForm>(createEmptyProposal())
 
 const requiredRule = (fieldName: string) => ({
   required: true,
@@ -148,44 +200,34 @@ const requiredRule = (fieldName: string) => ({
 const proposalFormRules: FormRules = {
   datasetName: [requiredRule('Dataset name')],
   datasetDescription: [requiredRule('Dataset description')],
-  ...Object.fromEntries(repositoryQuestionKeys.map((key) => [key, [requiredRule('This answer')]])),
 }
 
-const isFieldFilled = (key: ProposalFieldKey) => proposalForm[key].trim().length > 0
-const isSectionComplete = (keys: ProposalFieldKey[]) => keys.every(isFieldFilled)
+const isFilled = (value?: string) => (value ?? '').trim().length > 0
 
-const completedFieldCount = computed(() => requiredFieldKeys.filter(isFieldFilled).length)
+const answerFor = (question: RepositoryQuestion) => proposalForm.surveyAnswers[question.id] ?? ''
+const areQuestionsAnswered = computed(() => repositoryQuestions.value.every((question) => isFilled(answerFor(question))))
+
+const requiredFieldValues = computed(() => [
+  proposalForm.datasetName,
+  proposalForm.datasetDescription,
+  ...repositoryQuestions.value.map(answerFor),
+])
+const completedFieldCount = computed(() => requiredFieldValues.value.filter(isFilled).length)
 const completionPercentage = computed(() =>
-  Math.round((completedFieldCount.value / requiredFieldKeys.length) * 100)
+  Math.round((completedFieldCount.value / requiredFieldValues.value.length) * 100)
 )
-const isProposalComplete = computed(() => completedFieldCount.value === requiredFieldKeys.length)
-const isProposalDirty = computed(() => JSON.stringify(proposalForm) !== lastSavedSnapshot.value)
-
-// Restore a saved draft (client only, localStorage)
-onMounted(() => {
-  const savedDraft = loadDraft()
-  if (!savedDraft) return
-  for (const key of requiredFieldKeys) {
-    if (typeof savedDraft[key] === 'string') proposalForm[key] = savedDraft[key]
-  }
-  lastSavedSnapshot.value = JSON.stringify(proposalForm)
-  ElMessage({ message: 'Your saved proposal draft was restored.', type: 'info' })
-})
-
-const onSaveProposal = () => {
-  if (saveDraft(proposalForm)) {
-    lastSavedSnapshot.value = JSON.stringify(proposalForm)
-    ElMessage({ message: 'Proposal saved. You can return to finish it later.', type: 'success' })
-  } else {
-    ElMessage({ message: 'Unable to save your proposal in this browser.', type: 'error' })
-  }
-}
+const isProposalComplete = computed(
+  () => Boolean(proposalRepository.value) && completedFieldCount.value === requiredFieldValues.value.length
+)
+const hasAnyAnswer = computed(() =>
+  [proposalForm.datasetName, proposalForm.datasetDescription, ...Object.values(proposalForm.surveyAnswers)].some(isFilled)
+)
 
 const onCancel = async () => {
-  if (isProposalDirty.value) {
+  if (hasAnyAnswer.value) {
     const shouldLeave = await ElMessageBox.confirm(
-      'You have unsaved changes. Leave without saving?',
-      'Discard changes?',
+      'Your answers will be lost. Leave this page?',
+      'Discard proposal?',
       { confirmButtonText: 'Leave', cancelButtonText: 'Stay', type: 'warning' }
     ).then(() => true).catch(() => false)
     if (!shouldLeave) return
@@ -193,29 +235,54 @@ const onCancel = async () => {
   router.push('/')
 }
 
-const isSubmitDialogVisible = ref(false)
 const isSubmitting = ref(false)
+// 'submitted', or 'draftOnly' when the draft reached Pennsieve but submitting it failed
+const submissionResult = ref<'submitted' | 'draftOnly' | null>(null)
+
+const resetProposal = () => {
+  Object.assign(proposalForm, createEmptyProposal())
+}
+
+// The publishing service sends errors with an empty body, so the status code is all there is
+const submitErrorMessage = (submitError: { status?: number }) => {
+  if (!submitError?.status) return 'We couldn\'t reach Pennsieve. Check your connection and try again.'
+  if (submitError.status === 401 || submitError.status === 403) {
+    return 'Your sign-in has expired. Sign in again in another tab, then submit again from here.'
+  }
+  return 'Something went wrong submitting your proposal. Please try again.'
+}
 
 const onSubmitProposal = async () => {
   const isFormValid = await proposalFormRef.value?.validate().catch(() => false)
-  if (isFormValid) isSubmitDialogVisible.value = true
-}
+  if (!isFormValid || !proposalRepository.value) return
 
-const onConfirmSubmission = async (submitter: { name: string; email: string }) => {
+  const visitorProfile = (visitor.profile ?? {}) as { firstName?: string; lastName?: string; email?: string }
+  const visitorName = [visitorProfile.firstName, visitorProfile.lastName].filter(Boolean).join(' ')
+  const visitorLabel = visitorName ? `${visitorName} (${visitorProfile.email})` : visitorProfile.email
+  const isConfirmed = await ElMessageBox.confirm(
+    `This proposal will be submitted from your Pennsieve account, ${visitorLabel}. Our team will follow up by email.`,
+    'Submit proposal?',
+    { confirmButtonText: 'Submit', cancelButtonText: 'Back', type: 'info' }
+  ).then(() => true).catch(() => false)
+  if (!isConfirmed) return
+
   isSubmitting.value = true
   try {
-    await submitProposal({ ...proposalForm }, submitter)
-    clearDraft()
-    Object.assign(proposalForm, createEmptyProposal())
-    lastSavedSnapshot.value = JSON.stringify(proposalForm)
-    isSubmitDialogVisible.value = false
-    ElMessage({ message: 'Thank you! Your dataset proposal has been submitted.', type: 'success' })
-    router.push('/')
-  } catch {
-    ElMessage({ message: 'Something went wrong submitting your proposal. Please try again.', type: 'error' })
+    await submitProposal(proposalForm, proposalRepository.value)
+    resetProposal()
+    submissionResult.value = 'submitted'
+  } catch (submitError: any) {
+    if (submitError?.isDraftSaved) {
+      // Retrying here would create a second proposal; it's finished in Pennsieve instead
+      resetProposal()
+      submissionResult.value = 'draftOnly'
+    } else {
+      ElMessage({ message: submitErrorMessage(submitError), type: 'error', duration: 6000 })
+    }
   } finally {
     isSubmitting.value = false
   }
+  if (submissionResult.value) window.scrollTo({ top: 0 })
 }
 </script>
 
@@ -322,6 +389,66 @@ const onConfirmSubmission = async (submitter: { name: string; email: string }) =
     height: 1px;
     overflow: hidden;
     clip: rect(0 0 0 0);
+  }
+}
+
+.questions-state {
+  margin-bottom: 20px;
+
+  .el-button {
+    margin-top: 8px;
+  }
+}
+
+.submission-result {
+  text-align: center;
+  border: 1px solid $lineColor1;
+  border-radius: 8px;
+  background: $white;
+  padding: 32px 16px;
+
+  @media (min-width: 768px) {
+    padding: 48px 32px;
+  }
+
+  h1 {
+    color: $es-primary-color;
+    margin: 12px 0;
+  }
+
+  p {
+    color: $text-color;
+    line-height: 1.5;
+    margin: 0 auto 24px;
+    max-width: 560px;
+  }
+
+  .submission-result-icon {
+    font-size: 48px;
+
+    &.submitted {
+      color: $success;
+    }
+
+    &.draftOnly {
+      color: $warning;
+    }
+  }
+
+  .submission-result-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+    justify-content: center;
+
+    .el-button {
+      margin-left: 0;
+      text-decoration: none;
+    }
+
+    @media (min-width: 768px) {
+      flex-direction: row;
+    }
   }
 }
 

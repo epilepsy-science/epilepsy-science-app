@@ -24,14 +24,6 @@
             >CDEs <el-icon :size="12" class="external-icon"><TopRight /></el-icon></a>
           </li>
           <li><nuxt-link to="/about">About</nuxt-link></li>
-          <li v-if="IS_DATASET_PROPOSAL_ENABLED" class="nav-dropdown">
-            <button class="nav-dropdown-trigger" type="button" aria-haspopup="true">
-              More <el-icon :size="12" class="nav-dropdown-arrow"><ArrowDown /></el-icon>
-            </button>
-            <ul class="nav-dropdown-menu">
-              <li><nuxt-link to="/dataset-proposal" @click="closeDropdown">Propose a dataset</nuxt-link></li>
-            </ul>
-          </li>
           <ClientOnly>
             <li v-if="visitor.signedIn" class="nav-dropdown">
               <button class="nav-dropdown-trigger" type="button" aria-haspopup="true">
@@ -56,7 +48,6 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { TopRight, ArrowDown } from "@element-plus/icons-vue";
-import { IS_DATASET_PROPOSAL_ENABLED } from "~/utils/constants.js";
 import { useVisitorStore } from "@/store/visitor";
 
 const route = useRoute();
@@ -68,7 +59,8 @@ onMounted(() => visitor.load());
 async function signOut(clickEvent) {
   closeDropdown(clickEvent);
   await visitor.signOut();
-  if (route.path.startsWith("/notebooks")) router.push("/");
+  // Pages that need a sign-in send the visitor home
+  if (/^\/(notebooks|dataset-proposal)(\/|$)/.test(route.path)) router.push("/");
 }
 const isDataSection = computed(() => /^\/(projects|data|datasets)(\/|$)/.test(route.path));
 

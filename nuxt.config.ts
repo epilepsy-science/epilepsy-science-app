@@ -190,9 +190,9 @@ export default defineNuxtConfig({
       INTERNAL_TRAFFIC_KEY:
         process.env.INTERNAL_TRAFFIC_KEY || "internal_traffic",
       INTERNAL_TRAFFIC_VALUE: process.env.INTERNAL_TRAFFIC_VALUE || "internal",
-      userPoolId: process.env.USER_POOL_ID || "us-east-1_FVLhJ7CQA",
+      userPoolId: process.env.USER_POOL_ID || "us-east-1_b1NyxYcr0",
       userPoolWebClientId:
-        process.env.USER_POOL_WEB_CLIENT_ID || "703lm5d8odccu21pagcfjkeaea",
+        process.env.USER_POOL_WEB_CLIENT_ID || "670mo7si81pcc3sfub7o1914d8",
       pennsieve_api_host: process.env.PENNSIEVE_API_HOST || "https://api.pennsieve.io",
       api2_host: process.env.PENNSIEVE_API2_HOST || "https://api2.pennsieve.io",
       packages_api_host: process.env.PACKAGES_API_HOST || "https://api2.pennsieve.io/packages",
@@ -202,6 +202,10 @@ export default defineNuxtConfig({
       download_public_host: process.env.PENNSIEVE_DOWNLOAD_PUBLIC_HOST || "",
       workspace_app_host:
         process.env.PENNSIEVE_WORKSPACE_APP_HOST || "https://app.pennsieve.io",
+      // The Epilepsy.Science repository in Pennsieve's publishing service,
+      // which dataset proposals are submitted to
+      proposal_repository_node_id:
+        process.env.PENNSIEVE_PROPOSAL_REPOSITORY_NODE_ID || "N:organization:f921dd34-f0f3-417a-bbe6-23f71020146f",
       deploy_env: process.env.DEPLOY_ENV || "prod",
       // Google Analytics 4 (plugins/gtag.client.js). Production's property by
       // default; other environments set their own or load none.
