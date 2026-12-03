@@ -14,9 +14,11 @@
           <div class="step-icon"><el-icon :size="26"><component :is="step.icon" /></el-icon></div>
           <h3>{{ step.title }}</h3>
           <p>{{ step.text }}</p>
-          <component :is="step.external ? 'a' : 'NuxtLink'" :to="step.to" :href="step.to" :target="step.external ? '_blank' : null" rel="noopener" class="step-link">
-            {{ step.linkText }} →
-          </component>
+          <NuxtLink :to="step.to" :target="step.external ? '_blank' : undefined" class="step-link">
+            {{ step.linkText }}
+            <el-icon v-if="step.external" :size="12" class="external-icon"><TopRight /></el-icon>
+            <template v-else>→</template>
+          </NuxtLink>
         </li>
       </ol>
     </div>
@@ -24,7 +26,7 @@
 </template>
 
 <script setup>
-import { DataAnalysis, Download, Collection, Upload } from '@element-plus/icons-vue'
+import { DataAnalysis, Download, Collection, Upload, TopRight } from '@element-plus/icons-vue'
 
 const steps = [
   {
@@ -53,9 +55,8 @@ const steps = [
     icon: Upload,
     title: 'Contribute your data',
     text: 'Publish your own cohort, get a citable DOI, and reach researchers worldwide.',
-    to: 'https://forms.gle/rGW9MQna5jQa7iGm6',
-    linkText: 'Get in touch',
-    external: true,
+    to: '/dataset-proposal',
+    linkText: 'Propose a Dataset',
   },
 ]
 </script>
@@ -132,6 +133,11 @@ const steps = [
   font-weight: 600;
   text-decoration: none;
   &:hover { text-decoration: underline; }
+}
+
+.external-icon {
+  margin-left: 2px;
+  vertical-align: middle;
 }
 
 @media (max-width: 1024px) { .steps { grid-template-columns: repeat(2, 1fr); } }

@@ -2,30 +2,26 @@
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-section">
-        <h3 class="footer-title">Site Pages.</h3>
+        <h3 class="footer-title">Site Pages</h3>
         <ul>
-          <li><nuxt-link to="/data?type=dataset">Data & Models</nuxt-link></li>
-          <li><nuxt-link to="/projects">Projects</nuxt-link></li>
+          <li><nuxt-link to="/">Home Page</nuxt-link></li>
+          <li><nuxt-link to="/projects">Data</nuxt-link></li>
+          <li><nuxt-link to="/notebooks">Notebooks</nuxt-link></li>
           <li><nuxt-link to="/about">About</nuxt-link></li>
         </ul>
       </div>
-      <!-- TODO: Replace the links in this section with the actual pages when available  -->
       <div class="footer-section">
-        <h3 class="footer-title">Resources.</h3>
+        <h3 class="footer-title">Resources</h3>
         <ul>
-          <li><nuxt-link to="/about">Help Center</nuxt-link></li>
-          <li><nuxt-link to="/about">What’s New</nuxt-link></li>
+          <li><a href="https://cde.epilepsy.science" target="_blank" rel="noopener" title="Common Data Elements">CDEs <el-icon :size="12" class="external-icon"><TopRight /></el-icon></a></li>
         </ul>
       </div>
       <!-- TODO: Review the URLs and update as needed per the requirements from stakeholders -->
       <div class="footer-section">
-        <h3 class="footer-title">Connections.</h3>
+        <h3 class="footer-title">Connect</h3>
         <ul>
           <li><a href="https://forms.gle/FEFiDXQG3VB2aVW57" target="_blank">Contact Us</a></li>
-          <li><a
-              href="https://docs.google.com/forms/d/e/1FAIpQLSf4fzc1JysckHNI7RYLe3F5T8W2-0Nreb18JfZ3GaRqOdOpNQ/viewform"
-              target="_blank">Join Us</a></li>
-          <li><a href="https://forms.gle/FEFiDXQG3VB2aVW57" target="_blank">Share Data</a></li>
+          <li><nuxt-link to="/dataset-proposal">Propose a Dataset</nuxt-link></li>
         </ul>
       </div>
     </div>
@@ -37,6 +33,7 @@
 </template>
 
 <script setup>
+import { TopRight } from "@element-plus/icons-vue";
 </script>
 
 <style lang="scss" scoped>
@@ -84,7 +81,8 @@
 .footer-title {
   font-size: 1.2rem;
   font-weight: bold;
-  margin-bottom: 5px;
+  line-height: 1.2;
+  margin-bottom: 12px;
   position: relative;
 
   &::after {
@@ -92,8 +90,13 @@
     display: block;
     height: 2px;
     background-color: black;
-    margin: 5px auto 0;
+    margin: 4px auto 0;
   }
+}
+
+.external-icon {
+  margin-left: 2px;
+  vertical-align: middle;
 }
 
 .footer-bottom {
