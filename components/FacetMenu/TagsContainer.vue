@@ -1,6 +1,6 @@
 <template>
   <div class="tags-container">
-    <span class="flex mb-8">
+    <span class="flex">
       Filters applied
       <el-popover
           title="How do filters work?"
@@ -13,20 +13,20 @@
             <svgo-icon-help class="help-icon"/>
           </template>
           <div>
-            <strong>Within categories:</strong> OR 
+            <strong>Within a category:</strong> OR
             <br/>
-            example: 'heart' OR 'colon'
+            e.g. two tags show datasets with either tag
             <br/>
             <br/>
             <strong>Between categories:</strong> AND
             <br/>
-            example: 'rat' AND 'lung'
+            e.g. a tag and a contributor show datasets matching both
           </div>
         </el-popover>
       <el-link class="container-link" @click="deselectAllFacets">Reset all</el-link>
     </span>
     <hr />
-    <el-card shadow="never" class="facet-card">
+    <div class="selected-facets">
       <span v-if="selectedFacets.length == 0" class="no-facets">
         No filters applied
       </span>
@@ -41,7 +41,7 @@
       >
         {{ facet.label.split('.').pop() }}
       </el-tag>
-    </el-card>
+    </div>
   </div>
 </template>
 
@@ -101,27 +101,28 @@ export default {
   hr {
     padding-top: 0;
     padding-bottom: 0;
-    margin-bottom: 0.5rem;
+    margin: 0 0 12px;
     border: none;
     border-bottom: 1px solid $es-border;
   }
   .flex {
     display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 12px;
     .el-link {
       margin-left: auto;
     }
   }
-  .facet-card {
-    border: 1px solid $es-border;
-    border-radius: $es-radius-sm;
-    :deep(.el-card__body) {
-      padding: 10px;
-      height: 6rem;
-      overflow-y: auto;
-    }
+  .selected-facets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 8rem;
+    overflow-y: auto;
     .no-facets {
-      font-style: italic;
-      opacity: 0.5;
+      font-size: 0.85rem;
+      opacity: 0.6;
     }
     .capitalize {
       text-transform: capitalize;

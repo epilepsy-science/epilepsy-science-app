@@ -40,7 +40,7 @@
         <h2>Looking for something specific?</h2>
         <p>Search every published dataset across all projects by keyword, modality, or species.</p>
       </div>
-      <NuxtLink to="/data?type=dataset" class="callout-button">Search all datasets →</NuxtLink>
+      <NuxtLink to="/data" class="callout-button">Search all datasets →</NuxtLink>
     </section>
   </div>
 </template>
