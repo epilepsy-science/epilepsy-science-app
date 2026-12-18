@@ -122,7 +122,9 @@ const firstVersionPublishedDate = computed(() => {
  */
 const lastUpdatedDate = computed(() => {
   const date =
-    propOr('', 'revisedAt', props.datasetDetails) || propOr('', 'versionPublishedAt', props.datasetDetails)
+    propOr('', 'updatedAt', props.datasetDetails) ||
+    propOr('', 'revisedAt', props.datasetDetails) ||
+    propOr('', 'versionPublishedAt', props.datasetDetails)
   return useFormatDate(date)
 })
 
