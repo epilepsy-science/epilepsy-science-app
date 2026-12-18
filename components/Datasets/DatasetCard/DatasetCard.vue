@@ -96,7 +96,7 @@ const datasetOwnerName = computed(() => {
  * @return {String}
  */
 const lastUpdatedDate = computed(() => {
-  const date = props.dataset.revisedAt || props.dataset.versionPublishedAt
+  const date = props.dataset.updatedAt || props.dataset.revisedAt || props.dataset.versionPublishedAt
   return useFormatDate(date)
 })
 
